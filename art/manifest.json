@@ -1,0 +1,2062 @@
+{
+ "stages": [
+  {
+   "w": 491,
+   "h": 1126,
+   "fig": {
+    "長捲髮": "fig_long_0.webp",
+    "鮑伯頭": "fig_bob_0.webp",
+    "馬尾": "fig_pony_0.webp",
+    "丸子頭": "fig_buns_0.webp",
+    "短髮": "fig_pixie_0.webp",
+    "雙馬尾": "fig_twin_0.webp",
+    "平頭": "fig_crop_0.webp",
+    "韓系短髮": "fig_twoblock_0.webp",
+    "狼尾": "fig_wolf_0.webp"
+   },
+   "hair": {
+    "長捲髮": {
+     "f": "hair_long_0.webp",
+     "x": 6,
+     "y": 6
+    },
+    "鮑伯頭": {
+     "f": "hair_bob_0.webp",
+     "x": 68,
+     "y": 6
+    },
+    "馬尾": {
+     "f": "hair_pony_0.webp",
+     "x": 36,
+     "y": 8
+    },
+    "丸子頭": {
+     "f": "hair_buns_0.webp",
+     "x": 75,
+     "y": 27
+    },
+    "短髮": {
+     "f": "hair_pixie_0.webp",
+     "x": 74,
+     "y": 6
+    },
+    "雙馬尾": {
+     "f": "hair_twin_0.webp",
+     "x": 29,
+     "y": 10
+    },
+    "平頭": {
+     "f": "hair_crop_0.webp",
+     "x": 77,
+     "y": 9
+    },
+    "韓系短髮": {
+     "f": "hair_twoblock_0.webp",
+     "x": 78,
+     "y": 14
+    },
+    "狼尾": {
+     "f": "hair_wolf_0.webp",
+     "x": 64,
+     "y": 6
+    }
+   },
+   "eyes": {
+    "圓眼": {
+     "f": "eyes_round_0.webp",
+     "x": 223,
+     "y": 159
+    },
+    "貓眼": {
+     "f": "eyes_cat_0.webp",
+     "x": 216,
+     "y": 159
+    },
+    "閃亮": {
+     "f": "eyes_sparkle_0.webp",
+     "x": 230,
+     "y": 159
+    },
+    "溫柔": {
+     "f": "eyes_gentle_0.webp",
+     "x": 219,
+     "y": 175
+    },
+    "笑眼": {
+     "f": "eyes_happy_0.webp",
+     "x": 218,
+     "y": 145
+    },
+    "眼線": {
+     "f": "eyes_liner_0.webp",
+     "x": 219,
+     "y": 151
+    }
+   },
+   "brows": {
+    "自然": {
+     "f": "brows_natural_0.webp",
+     "x": 377,
+     "y": 134
+    },
+    "粗眉": {
+     "f": "brows_thick_0.webp",
+     "x": 273,
+     "y": 154
+    },
+    "細眉": {
+     "f": "brows_thin_0.webp",
+     "x": 295,
+     "y": 137
+    },
+    "上揚": {
+     "f": "brows_raised_0.webp",
+     "x": 245,
+     "y": 137
+    },
+    "八字": null
+   },
+   "mouth": {
+    "微笑": {
+     "f": "mouth_smile_0.webp",
+     "x": 320,
+     "y": 300
+    },
+    "開心": {
+     "f": "mouth_open_0.webp",
+     "x": 309,
+     "y": 287
+    },
+    "小嘴": {
+     "f": "mouth_small_0.webp",
+     "x": 321,
+     "y": 301
+    },
+    "貓嘴": {
+     "f": "mouth_catmouth_0.webp",
+     "x": 330,
+     "y": 299
+    },
+    "露齒": {
+     "f": "mouth_grin_0.webp",
+     "x": 308,
+     "y": 288
+    },
+    "嘟嘴": {
+     "f": "mouth_pout_0.webp",
+     "x": 320,
+     "y": 301
+    }
+   },
+   "top": {
+    "pink": {
+     "f": "top_pink_0.webp",
+     "x": 120,
+     "y": 354
+    },
+    "tank": {
+     "f": "top_tank_0.webp",
+     "x": 119,
+     "y": 346
+    },
+    "stripe": {
+     "f": "top_stripe_0.webp",
+     "x": 117,
+     "y": 349
+    },
+    "hoodie": {
+     "f": "top_hoodie_0.webp",
+     "x": 58,
+     "y": 301
+    },
+    "yellow": {
+     "f": "top_yellow_0.webp",
+     "x": 120,
+     "y": 348
+    },
+    "leather": {
+     "f": "top_leather_0.webp",
+     "x": 63,
+     "y": 313
+    },
+    "denim": {
+     "f": "top_denim_0.webp",
+     "x": 62,
+     "y": 313
+    },
+    "blackhood": {
+     "f": "top_blackhood_0.webp",
+     "x": 56,
+     "y": 323
+    },
+    "shirt": {
+     "f": "top_shirt_0.webp",
+     "x": 55,
+     "y": 330
+    },
+    "sweater": {
+     "f": "top_sweater_0.webp",
+     "x": 53,
+     "y": 352
+    },
+    "flannel": {
+     "f": "top_flannel_0.webp",
+     "x": 63,
+     "y": 312
+    },
+    "varsity": {
+     "f": "top_varsity_0.webp",
+     "x": 65,
+     "y": 317
+    },
+    "sailor": {
+     "f": "top_sailor_0.webp",
+     "x": 55,
+     "y": 353
+    },
+    "jersey": {
+     "f": "top_jersey_0.webp",
+     "x": 119,
+     "y": 351
+    },
+    "floral": {
+     "f": "top_floral_0.webp",
+     "x": 90,
+     "y": 350
+    },
+    "cardigan": {
+     "f": "top_cardigan_0.webp",
+     "x": 55,
+     "y": 353
+    },
+    "track": {
+     "f": "top_track_0.webp",
+     "x": 37,
+     "y": 301
+    },
+    "polo": {
+     "f": "top_polo_0.webp",
+     "x": 117,
+     "y": 334
+    },
+    "ruffle": {
+     "f": "top_ruffle_0.webp",
+     "x": 96,
+     "y": 348
+    },
+    "neon": {
+     "f": "top_neon_0.webp",
+     "x": 118,
+     "y": 349
+    }
+   },
+   "bottom": {
+    "jogger": {
+     "f": "bottom_jogger_0.webp",
+     "x": 56,
+     "y": 656
+    },
+    "skirt": {
+     "f": "bottom_skirt_0.webp",
+     "x": 57,
+     "y": 656
+    },
+    "jeans": {
+     "f": "bottom_jeans_0.webp",
+     "x": 57,
+     "y": 656
+    },
+    "cargo": {
+     "f": "bottom_cargo_0.webp",
+     "x": 57,
+     "y": 656
+    },
+    "ripped": {
+     "f": "bottom_ripped_0.webp",
+     "x": 57,
+     "y": 656
+    },
+    "dshorts": {
+     "f": "bottom_dshorts_0.webp",
+     "x": 56,
+     "y": 656
+    },
+    "tennis": {
+     "f": "bottom_tennis_0.webp",
+     "x": 56,
+     "y": 656
+    },
+    "plaid": {
+     "f": "bottom_plaid_0.webp",
+     "x": 57,
+     "y": 642
+    },
+    "wide": {
+     "f": "bottom_wide_0.webp",
+     "x": 57,
+     "y": 570
+    },
+    "sweat": {
+     "f": "bottom_sweat_0.webp",
+     "x": 57,
+     "y": 638
+    },
+    "yoga": {
+     "f": "bottom_yoga_0.webp",
+     "x": 57,
+     "y": 639
+    },
+    "longskirt": {
+     "f": "bottom_longskirt_0.webp",
+     "x": 37,
+     "y": 639
+    },
+    "denimskirt": {
+     "f": "bottom_denimskirt_0.webp",
+     "x": 57,
+     "y": 640
+    },
+    "camo": {
+     "f": "bottom_camo_0.webp",
+     "x": 57,
+     "y": 640
+    }
+   },
+   "shoes": {
+    "pink": {
+     "f": "shoes_pink_0.webp",
+     "x": 95,
+     "y": 1003
+    },
+    "boot": {
+     "f": "shoes_boot_0.webp",
+     "x": 94,
+     "y": 970
+    },
+    "hightop": {
+     "f": "shoes_hightop_0.webp",
+     "x": 94,
+     "y": 975
+    },
+    "combat": {
+     "f": "shoes_combat_0.webp",
+     "x": 93,
+     "y": 953
+    },
+    "loafer": {
+     "f": "shoes_loafer_0.webp",
+     "x": 94,
+     "y": 954
+    },
+    "redcanvas": {
+     "f": "shoes_redcanvas_0.webp",
+     "x": 94,
+     "y": 1005
+    },
+    "rain": {
+     "f": "shoes_rain_0.webp",
+     "x": 92,
+     "y": 904
+    },
+    "running": {
+     "f": "shoes_running_0.webp",
+     "x": 94,
+     "y": 1000
+    },
+    "mary": {
+     "f": "shoes_mary_0.webp",
+     "x": 95,
+     "y": 983
+    },
+    "sandal": {
+     "f": "shoes_sandal_0.webp",
+     "x": 95,
+     "y": 996
+    },
+    "snow": {
+     "f": "shoes_snow_0.webp",
+     "x": 74,
+     "y": 851
+    }
+   },
+   "acc": {
+    "glass": {
+     "f": "acc_glass_0.webp",
+     "x": 203,
+     "y": 187
+    },
+    "band": {
+     "f": "acc_band_0.webp",
+     "x": 71,
+     "y": 39
+    },
+    "bow": {
+     "f": "acc_bow_0.webp",
+     "x": 147,
+     "y": 124
+    },
+    "sun": {
+     "f": "acc_sun_0.webp",
+     "x": 175,
+     "y": 192
+    },
+    "chain": {
+     "f": "acc_chain_0.webp",
+     "x": 194,
+     "y": 345
+    },
+    "phones": {
+     "f": "acc_phones_0.webp",
+     "x": 143,
+     "y": 359
+    },
+    "beret": {
+     "f": "acc_beret_0.webp",
+     "x": 42,
+     "y": 5
+    },
+    "scarf": {
+     "f": "acc_scarf_0.webp",
+     "x": 161,
+     "y": 310
+    },
+    "catears": {
+     "f": "acc_catears_0.webp",
+     "x": 84,
+     "y": 30
+    },
+    "flower": {
+     "f": "acc_flower_0.webp",
+     "x": 83,
+     "y": 48
+    }
+   },
+   "cut": 660,
+   "hipL": 152,
+   "hipR": 439,
+   "eyeC": [
+    [
+     286.4,
+     228.6,
+     67
+    ],
+    [
+     391.4,
+     224.5,
+     65
+    ]
+   ],
+   "sneak1": {
+    "f": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAesAAAD4CAYAAADMxs4gAAAE6klEQVR42u3cQZIqOQxF0Sci97/lZMQMBhBASKlzFtD9K3H5WgaqzvM8wxhVVZ4C8C0aMMPNIwAAsQYAxBoAxBoAEGsAQKwBYKDDI4ivbZHNX8+xrsBkDfgeLSDWpmoQahBrQKgBsQaEGhDruAIHQKwBUzUg1qZqsL5ArAEAsQbiChwQ67iiBOsLxBoAEGsgrsCxZhDruKLE+gLEGgAQa4jrTNeZINbEFSUAYg04DAJiDQBijamHeL8aEGvAYRDEGgAQayCuwLF2EOu4ogRArAGTESDWQNzcgFgDAGKNqYe4AgfEGgCHPbEGAMQaMBUBYg0AYg30m6p9gBHEmvgkOOBtFMQaAMQaMBEBYg0AiDWYqgGxBgDEGoC4oUGswQYLiDUAINbxB1EwVQNiDYCDH2IN2FwBsQYAsQYAxBriChysJ7EGAMQaMAUBYg04AIBYA6KKNYVYAwBiDSYgQKyxQQP2F8QabKqAWAMAYg38bao2vVtXiDUAINZg+gHEGgAQa8BUjbWFWAM2cRBrQDQBsbZxA9hPEGuwmQJiDTgsAGINQgnWl1gDAGINph4TGCDWII6AWGMzB+whiDXYRG3uINYAgFiDqRqsM8QabKA2eRBrAECsTWJ4LcFaQ6wBmz2INYgfgFiDUDtgWG9eN7EGAMQaJ2WvnX8/INYADoeINWDjBMQacOgAscaGidcLaw6xBpumnwkQawAQa2DHBGq69tog1gCAWDs94/XxM4JYA+AAhViDDdPPCog1AIg1phqvCYBYAw4oXgfEGrBZAmINOKgAYg1ihfWHWOOXFGsREGsQKUCsAXBYRKzBRul5AGINAGKNacZz91zwrBFrAECswUTj+YBYAwBibZLBs8Y6RKwBxATEGgQIQKwBhxsQa2yMgN91xBpskIBYAzjkgFgDAGINpkPPz7NErPGLDIBYAwBiDXFb4TmCWAPgwINY+4UGQKzBwQfPE8QaABBrABBriCtbPFcQa2yIAFsdHgGAQzRiDTbVhc+3qso6ArEGEGnEGgCBJj5gBoibnwXE2maI58bHa8V6QawBHOog3rNmzaa44dPHCDViDaM3wWf/bQFHqBFraL75Pf7foo1QI9bQfNOzCQNiDaKItQtijY2OuevC2xAQX91CqAFM1iDSACZrhBoAsQYc7kCs2bEJ2ngBxBpwsATEGhsu1g/Ep8EBXgW7w/euHRwwWQM0/nvxQo1YA/hwJMQ1OODPkYo0JmtMKDD/atqVNyZrgKaTtkBzNWVRX+jF/MFVovXBhHVtnSLWrAu2NQEQ71mTtu9fCzVAvGeND6kBYLIW3jc/ASvUAGJN02nZ11oA4gNmAIDJGgDEGgAQawBArAFArAEAsQYAsQYAxBoAEGsAEGsAQKwBALEGALEGAMQaAMQaABBrAECsAUCsAQCxBgCxBgDEGgAQawAQawBArAEAsQYAsQYAxBoAxBoAEGsAQKwBQKwBALEGALEGAMQaABBrABBrAECsAQCxBgCxBgDEGgDEGgAQawBArAFArAEAsQYAsQYAxBoAEGsAEGsAQKwBALEGALEGAMQaAMQaABBrAECsAUCsAQCxBgDEGgDEGgAQawAQawBArAEAsQYAsQYAxBoAxBoAEGsAQKwBQKwBALEGAMQaAMQaABBrABBrAECsAQCxBgCxBgDEGgDEGgDo5g7i9iOW5fw48QAAAABJRU5ErkJggg==",
+    "x": 0,
+    "y": 878
+   },
+   "leg": {
+    "py": 762,
+    "pts": [
+     [
+      252,
+      762
+     ],
+     [
+      252,
+      888
+     ],
+     [
+      246,
+      908
+     ],
+     [
+      241,
+      928
+     ],
+     [
+      238,
+      948
+     ],
+     [
+      236,
+      968
+     ],
+     [
+      234,
+      988
+     ],
+     [
+      234,
+      1008
+     ],
+     [
+      232,
+      1028
+     ],
+     [
+      236,
+      1048
+     ],
+     [
+      239,
+      1131
+     ]
+    ]
+   }
+  },
+  {
+   "w": 505,
+   "h": 1125,
+   "fig": {
+    "長捲髮": "fig_long_1.webp",
+    "鮑伯頭": "fig_bob_1.webp",
+    "馬尾": "fig_pony_1.webp",
+    "丸子頭": "fig_buns_1.webp",
+    "短髮": "fig_pixie_1.webp",
+    "雙馬尾": "fig_twin_1.webp",
+    "平頭": "fig_crop_1.webp",
+    "韓系短髮": "fig_twoblock_1.webp",
+    "狼尾": "fig_wolf_1.webp"
+   },
+   "hair": {
+    "長捲髮": {
+     "f": "hair_long_1.webp",
+     "x": 48,
+     "y": 6
+    },
+    "鮑伯頭": {
+     "f": "hair_bob_1.webp",
+     "x": 99,
+     "y": 6
+    },
+    "馬尾": {
+     "f": "hair_pony_1.webp",
+     "x": 66,
+     "y": 12
+    },
+    "丸子頭": {
+     "f": "hair_buns_1.webp",
+     "x": 107,
+     "y": 26
+    },
+    "短髮": {
+     "f": "hair_pixie_1.webp",
+     "x": 105,
+     "y": 6
+    },
+    "雙馬尾": {
+     "f": "hair_twin_1.webp",
+     "x": 70,
+     "y": 9
+    },
+    "平頭": {
+     "f": "hair_crop_1.webp",
+     "x": 105,
+     "y": 9
+    },
+    "韓系短髮": {
+     "f": "hair_twoblock_1.webp",
+     "x": 109,
+     "y": 15
+    },
+    "狼尾": {
+     "f": "hair_wolf_1.webp",
+     "x": 95,
+     "y": 6
+    }
+   },
+   "eyes": {
+    "圓眼": {
+     "f": "eyes_round_1.webp",
+     "x": 241,
+     "y": 131
+    },
+    "貓眼": {
+     "f": "eyes_cat_1.webp",
+     "x": 243,
+     "y": 154
+    },
+    "閃亮": {
+     "f": "eyes_sparkle_1.webp",
+     "x": 244,
+     "y": 132
+    },
+    "溫柔": {
+     "f": "eyes_gentle_1.webp",
+     "x": 243,
+     "y": 140
+    },
+    "笑眼": {
+     "f": "eyes_happy_1.webp",
+     "x": 243,
+     "y": 132
+    },
+    "眼線": {
+     "f": "eyes_liner_1.webp",
+     "x": 243,
+     "y": 148
+    }
+   },
+   "brows": {
+    "自然": {
+     "f": "brows_natural_1.webp",
+     "x": 294,
+     "y": 145
+    },
+    "粗眉": {
+     "f": "brows_thick_1.webp",
+     "x": 290,
+     "y": 141
+    },
+    "細眉": {
+     "f": "brows_thin_1.webp",
+     "x": 316,
+     "y": 152
+    },
+    "上揚": null,
+    "八字": null
+   },
+   "mouth": {
+    "微笑": {
+     "f": "mouth_smile_1.webp",
+     "x": 343,
+     "y": 299
+    },
+    "開心": {
+     "f": "mouth_open_1.webp",
+     "x": 329,
+     "y": 287
+    },
+    "小嘴": {
+     "f": "mouth_small_1.webp",
+     "x": 343,
+     "y": 300
+    },
+    "貓嘴": {
+     "f": "mouth_catmouth_1.webp",
+     "x": 343,
+     "y": 299
+    },
+    "露齒": {
+     "f": "mouth_grin_1.webp",
+     "x": 328,
+     "y": 287
+    },
+    "嘟嘴": {
+     "f": "mouth_pout_1.webp",
+     "x": 342,
+     "y": 300
+    }
+   },
+   "top": {
+    "pink": {
+     "f": "top_pink_1.webp",
+     "x": 167,
+     "y": 360
+    },
+    "tank": {
+     "f": "top_tank_1.webp",
+     "x": 167,
+     "y": 350
+    },
+    "stripe": {
+     "f": "top_stripe_1.webp",
+     "x": 166,
+     "y": 354
+    },
+    "hoodie": {
+     "f": "top_hoodie_1.webp",
+     "x": 114,
+     "y": 299
+    },
+    "yellow": {
+     "f": "top_yellow_1.webp",
+     "x": 167,
+     "y": 353
+    },
+    "leather": {
+     "f": "top_leather_1.webp",
+     "x": 115,
+     "y": 312
+    },
+    "denim": {
+     "f": "top_denim_1.webp",
+     "x": 81,
+     "y": 314
+    },
+    "blackhood": {
+     "f": "top_blackhood_1.webp",
+     "x": 112,
+     "y": 309
+    },
+    "shirt": {
+     "f": "top_shirt_1.webp",
+     "x": 112,
+     "y": 328
+    },
+    "sweater": {
+     "f": "top_sweater_1.webp",
+     "x": 109,
+     "y": 356
+    },
+    "flannel": {
+     "f": "top_flannel_1.webp",
+     "x": 116,
+     "y": 315
+    },
+    "varsity": {
+     "f": "top_varsity_1.webp",
+     "x": 114,
+     "y": 310
+    },
+    "sailor": {
+     "f": "top_sailor_1.webp",
+     "x": 112,
+     "y": 359
+    },
+    "jersey": {
+     "f": "top_jersey_1.webp",
+     "x": 167,
+     "y": 352
+    },
+    "floral": {
+     "f": "top_floral_1.webp",
+     "x": 148,
+     "y": 356
+    },
+    "cardigan": {
+     "f": "top_cardigan_1.webp",
+     "x": 112,
+     "y": 359
+    },
+    "track": {
+     "f": "top_track_1.webp",
+     "x": 121,
+     "y": 314
+    },
+    "polo": {
+     "f": "top_polo_1.webp",
+     "x": 165,
+     "y": 331
+    },
+    "ruffle": {
+     "f": "top_ruffle_1.webp",
+     "x": 148,
+     "y": 350
+    },
+    "neon": {
+     "f": "top_neon_1.webp",
+     "x": 166,
+     "y": 357
+    }
+   },
+   "bottom": {
+    "jogger": {
+     "f": "bottom_jogger_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "skirt": {
+     "f": "bottom_skirt_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "jeans": {
+     "f": "bottom_jeans_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "cargo": {
+     "f": "bottom_cargo_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "ripped": {
+     "f": "bottom_ripped_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "dshorts": {
+     "f": "bottom_dshorts_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "tennis": {
+     "f": "bottom_tennis_1.webp",
+     "x": 0,
+     "y": 642
+    },
+    "plaid": {
+     "f": "bottom_plaid_1.webp",
+     "x": 0,
+     "y": 629
+    },
+    "wide": {
+     "f": "bottom_wide_1.webp",
+     "x": 0,
+     "y": 556
+    },
+    "sweat": {
+     "f": "bottom_sweat_1.webp",
+     "x": 0,
+     "y": 628
+    },
+    "yoga": {
+     "f": "bottom_yoga_1.webp",
+     "x": 0,
+     "y": 630
+    },
+    "longskirt": {
+     "f": "bottom_longskirt_1.webp",
+     "x": 0,
+     "y": 628
+    },
+    "denimskirt": {
+     "f": "bottom_denimskirt_1.webp",
+     "x": 0,
+     "y": 630
+    },
+    "camo": {
+     "f": "bottom_camo_1.webp",
+     "x": 0,
+     "y": 630
+    }
+   },
+   "shoes": {
+    "pink": {
+     "f": "shoes_pink_1.webp",
+     "x": 133,
+     "y": 1008
+    },
+    "boot": {
+     "f": "shoes_boot_1.webp",
+     "x": 135,
+     "y": 989
+    },
+    "hightop": {
+     "f": "shoes_hightop_1.webp",
+     "x": 133,
+     "y": 991
+    },
+    "combat": {
+     "f": "shoes_combat_1.webp",
+     "x": 131,
+     "y": 931
+    },
+    "loafer": {
+     "f": "shoes_loafer_1.webp",
+     "x": 133,
+     "y": 944
+    },
+    "redcanvas": {
+     "f": "shoes_redcanvas_1.webp",
+     "x": 133,
+     "y": 1011
+    },
+    "rain": {
+     "f": "shoes_rain_1.webp",
+     "x": 132,
+     "y": 893
+    },
+    "running": {
+     "f": "shoes_running_1.webp",
+     "x": 133,
+     "y": 1009
+    },
+    "mary": {
+     "f": "shoes_mary_1.webp",
+     "x": 133,
+     "y": 987
+    },
+    "sandal": {
+     "f": "shoes_sandal_1.webp",
+     "x": 133,
+     "y": 1001
+    },
+    "snow": {
+     "f": "shoes_snow_1.webp",
+     "x": 110,
+     "y": 855
+    }
+   },
+   "acc": {
+    "glass": {
+     "f": "acc_glass_1.webp",
+     "x": 230,
+     "y": 186
+    },
+    "band": {
+     "f": "acc_band_1.webp",
+     "x": 98,
+     "y": 61
+    },
+    "bow": {
+     "f": "acc_bow_1.webp",
+     "x": 172,
+     "y": 125
+    },
+    "sun": {
+     "f": "acc_sun_1.webp",
+     "x": 202,
+     "y": 191
+    },
+    "chain": {
+     "f": "acc_chain_1.webp",
+     "x": 226,
+     "y": 348
+    },
+    "phones": {
+     "f": "acc_phones_1.webp",
+     "x": 182,
+     "y": 347
+    },
+    "beret": {
+     "f": "acc_beret_1.webp",
+     "x": 66,
+     "y": 4
+    },
+    "scarf": {
+     "f": "acc_scarf_1.webp",
+     "x": 192,
+     "y": 314
+    },
+    "catears": {
+     "f": "acc_catears_1.webp",
+     "x": 115,
+     "y": 27
+    },
+    "flower": {
+     "f": "acc_flower_1.webp",
+     "x": 111,
+     "y": 48
+    }
+   },
+   "cut": 646,
+   "hipL": 202,
+   "hipR": 446,
+   "eyeC": [
+    [
+     307.9,
+     228.4,
+     66
+    ],
+    [
+     410.5,
+     223.8,
+     65
+    ]
+   ],
+   "sneak1": {
+    "f": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfkAAAD4CAYAAADvnZ/1AAAEvUlEQVR42u3dUY7iMBBAwdeI+185nICPSEQkraoDrJbg9XObGXaO4ziCC8zMeAr7XL1nWDfWAb/z8ggAGzuIPCDwgMgDACIPmOIBkQcARB4wxYPIewTk16CwbkDkAQCRBwBEnly5ks/jrRsQeQBA5DHF46fqsTZEHsDhEEQeABB5TGPkOhYQecDhEBB5AEDkMY0BiDxAPo8HkQcARJ5c1YO1AyIP5KoeEHkAQOTJdSuQ2x6RB2zeDogg8gCAyAMAIk8+jyefswIiDwCIPJBbIBB5IFf1gMhjEvMUwIEQkQcARB4wmQEiDwCIPJCf5wCRB3JVD4g8JjHAoRCRBwBEHjCVASIPAIg8AIg8kKt6QOQBcDBE5AGbNSDyAIDIky/CAUDkIVf1rupB5AHA4VDkAQCRB0xjgMgDACIPPG2Kd6sAIg+AAxkiDwCIPJjEAJEHAEQeMMUDIg/gAOI9QuQBAJHH6R7vEyDyACDygCkeawiRBxASEHlAOAGRBwBEHgAQechVvb8z3hORBwBEHjB9ASKPoID1BCIPiCTWEiIPAIg8mLwAkQdwWAGRB4QR6wmRBxAZEHlAEAGRBwBEHpOkZ++1gcgD4OCIyAM2Y0DkARxkQOQB8QNEHgCHR0Qem4Nn7fWCyAMAIg+Yar1uEHkAHKQQeQBA5MGk5fUDIo9NGEDkAQcorC9EHkCMQOQBYQNEHsChB0QeBA1A5BElwL9ZkQcQJhB5QMgAkQcARB5M8XhGIPIAOCgh8tg4AEQecEjyrEDkAQCRByC3IIg82HjxzEDkAQCRx3QFIPKAg5FnByIPAIg8gGnes0LkwaYLIPIAgMhjOgUQecBhyLMEkQcARB6A3HYg8gAiBiIPggQg8gAg8gC5IQGRB5utZwOIPAAg8gDk9giRBxA0EHkAEHnAlAmIPAAg8phawdoDkQcARB5MlwAiDwAiD5CbExB5AOBm3h4BQG4sEHnARoy1hMgD/D2IMzPCjsgDIO6IPADijsjD2s11wzUwAo/Ig030xJ8j/gg8Ig9LN08bNdYNIg82TbBWEXmwYWK9gshjswRrFvLd9dgsAUQe7hx3gccBEEQemzeAyAMAIg+meKwXEHlsrjZsAJEHcDgEkQcARB4wzZvmyTfeASwO/b/+p0CHDEzyAMti60ubEHmAZaEXd0QeYGHoxZ18Jg82Su6xxn71Ob01y92MRcnli+zkBmpN8qT1as1ikgebJQ9cg9+Cb51ikocT05F1CJAfvGPfhC7wACLPstD7FSOAXNcDACZ5AEDkAUDkAQCRBwBEHgAQeQBA5AEAkQcAkQcARB4AEHkAQOQBAJEHAEQeAEQeABB5AEDkAQCRBwBEHgAQeQAQeQBA5AEAkQcARB4AEHkAQOQBQOQBAJEHAEQeABB5AEDkAQCRBwCRBwBEHgAQeQBA5AEAkQcARB4ARB4AEHkAQOQBAJEHAEQeABB5ABB5AEDkAQCRBwBEHgAQeQBA5AFA5AEAkQcARB4AEHkAQOQBAJEHAJEHAEQeABB5AEDkAQCRBwBEHgBEHgAQeQBA5AEAkQcARB4AEHkAEHkAQOQBAJEHAEQeABB5AEDkAUDkAQCRBwBEHgAQeQBA5AEAkQeA3T7lp6/vQT0O9wAAAABJRU5ErkJggg==",
+    "x": 0,
+    "y": 877
+   },
+   "leg": {
+    "py": 732,
+    "pts": [
+     [
+      294,
+      732
+     ],
+     [
+      294,
+      839
+     ],
+     [
+      290,
+      859
+     ],
+     [
+      281,
+      879
+     ],
+     [
+      274,
+      899
+     ],
+     [
+      270,
+      919
+     ],
+     [
+      266,
+      939
+     ],
+     [
+      264,
+      959
+     ],
+     [
+      264,
+      979
+     ],
+     [
+      264,
+      999
+     ],
+     [
+      264,
+      1019
+     ],
+     [
+      266,
+      1039
+     ],
+     [
+      268,
+      1059
+     ],
+     [
+      270,
+      1130
+     ]
+    ]
+   }
+  },
+  {
+   "w": 438,
+   "h": 1122,
+   "fig": {
+    "長捲髮": "fig_long_2.webp",
+    "鮑伯頭": "fig_bob_2.webp",
+    "馬尾": "fig_pony_2.webp",
+    "丸子頭": "fig_buns_2.webp",
+    "短髮": "fig_pixie_2.webp",
+    "雙馬尾": "fig_twin_2.webp",
+    "平頭": "fig_crop_2.webp",
+    "韓系短髮": "fig_twoblock_2.webp",
+    "狼尾": "fig_wolf_2.webp"
+   },
+   "hair": {
+    "長捲髮": {
+     "f": "hair_long_2.webp",
+     "x": 19,
+     "y": 7
+    },
+    "鮑伯頭": {
+     "f": "hair_bob_2.webp",
+     "x": 66,
+     "y": 7
+    },
+    "馬尾": {
+     "f": "hair_pony_2.webp",
+     "x": 34,
+     "y": 15
+    },
+    "丸子頭": {
+     "f": "hair_buns_2.webp",
+     "x": 68,
+     "y": 23
+    },
+    "短髮": {
+     "f": "hair_pixie_2.webp",
+     "x": 70,
+     "y": 7
+    },
+    "雙馬尾": {
+     "f": "hair_twin_2.webp",
+     "x": 36,
+     "y": 10
+    },
+    "平頭": {
+     "f": "hair_crop_2.webp",
+     "x": 71,
+     "y": 10
+    },
+    "韓系短髮": {
+     "f": "hair_twoblock_2.webp",
+     "x": 73,
+     "y": 13
+    },
+    "狼尾": {
+     "f": "hair_wolf_2.webp",
+     "x": 62,
+     "y": 7
+    }
+   },
+   "eyes": {
+    "圓眼": {
+     "f": "eyes_round_2.webp",
+     "x": 201,
+     "y": 179
+    },
+    "貓眼": {
+     "f": "eyes_cat_2.webp",
+     "x": 202,
+     "y": 187
+    },
+    "閃亮": {
+     "f": "eyes_sparkle_2.webp",
+     "x": 201,
+     "y": 139
+    },
+    "溫柔": {
+     "f": "eyes_gentle_2.webp",
+     "x": 209,
+     "y": 187
+    },
+    "笑眼": {
+     "f": "eyes_happy_2.webp",
+     "x": 203,
+     "y": 182
+    },
+    "眼線": {
+     "f": "eyes_liner_2.webp",
+     "x": 200,
+     "y": 157
+    }
+   },
+   "brows": {
+    "自然": {
+     "f": "brows_natural_2.webp",
+     "x": 267,
+     "y": 139
+    },
+    "粗眉": {
+     "f": "brows_thick_2.webp",
+     "x": 347,
+     "y": 156
+    },
+    "細眉": {
+     "f": "brows_thin_2.webp",
+     "x": 268,
+     "y": 139
+    },
+    "上揚": {
+     "f": "brows_raised_2.webp",
+     "x": 265,
+     "y": 139
+    },
+    "八字": {
+     "f": "brows_worried_2.webp",
+     "x": 277,
+     "y": 155
+    }
+   },
+   "mouth": {
+    "微笑": {
+     "f": "mouth_smile_2.webp",
+     "x": 297,
+     "y": 297
+    },
+    "開心": {
+     "f": "mouth_open_2.webp",
+     "x": 286,
+     "y": 284
+    },
+    "小嘴": {
+     "f": "mouth_small_2.webp",
+     "x": 297,
+     "y": 298
+    },
+    "貓嘴": {
+     "f": "mouth_catmouth_2.webp",
+     "x": 297,
+     "y": 295
+    },
+    "露齒": {
+     "f": "mouth_grin_2.webp",
+     "x": 283,
+     "y": 281
+    },
+    "嘟嘴": {
+     "f": "mouth_pout_2.webp",
+     "x": 297,
+     "y": 297
+    }
+   },
+   "top": {
+    "pink": {
+     "f": "top_pink_2.webp",
+     "x": 141,
+     "y": 362
+    },
+    "tank": {
+     "f": "top_tank_2.webp",
+     "x": 141,
+     "y": 355
+    },
+    "stripe": {
+     "f": "top_stripe_2.webp",
+     "x": 139,
+     "y": 359
+    },
+    "hoodie": {
+     "f": "top_hoodie_2.webp",
+     "x": 94,
+     "y": 296
+    },
+    "yellow": {
+     "f": "top_yellow_2.webp",
+     "x": 141,
+     "y": 354
+    },
+    "leather": {
+     "f": "top_leather_2.webp",
+     "x": 93,
+     "y": 313
+    },
+    "denim": {
+     "f": "top_denim_2.webp",
+     "x": 85,
+     "y": 314
+    },
+    "blackhood": {
+     "f": "top_blackhood_2.webp",
+     "x": 89,
+     "y": 313
+    },
+    "shirt": {
+     "f": "top_shirt_2.webp",
+     "x": 90,
+     "y": 325
+    },
+    "sweater": {
+     "f": "top_sweater_2.webp",
+     "x": 87,
+     "y": 358
+    },
+    "flannel": {
+     "f": "top_flannel_2.webp",
+     "x": 91,
+     "y": 316
+    },
+    "varsity": {
+     "f": "top_varsity_2.webp",
+     "x": 93,
+     "y": 317
+    },
+    "sailor": {
+     "f": "top_sailor_2.webp",
+     "x": 90,
+     "y": 361
+    },
+    "jersey": {
+     "f": "top_jersey_2.webp",
+     "x": 141,
+     "y": 352
+    },
+    "floral": {
+     "f": "top_floral_2.webp",
+     "x": 122,
+     "y": 354
+    },
+    "cardigan": {
+     "f": "top_cardigan_2.webp",
+     "x": 90,
+     "y": 361
+    },
+    "track": {
+     "f": "top_track_2.webp",
+     "x": 93,
+     "y": 313
+    },
+    "polo": {
+     "f": "top_polo_2.webp",
+     "x": 139,
+     "y": 318
+    },
+    "ruffle": {
+     "f": "top_ruffle_2.webp",
+     "x": 120,
+     "y": 356
+    },
+    "neon": {
+     "f": "top_neon_2.webp",
+     "x": 139,
+     "y": 359
+    }
+   },
+   "bottom": {
+    "jogger": {
+     "f": "bottom_jogger_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "skirt": {
+     "f": "bottom_skirt_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "jeans": {
+     "f": "bottom_jeans_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "cargo": {
+     "f": "bottom_cargo_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "ripped": {
+     "f": "bottom_ripped_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "dshorts": {
+     "f": "bottom_dshorts_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "tennis": {
+     "f": "bottom_tennis_2.webp",
+     "x": 91,
+     "y": 623
+    },
+    "plaid": {
+     "f": "bottom_plaid_2.webp",
+     "x": 91,
+     "y": 610
+    },
+    "wide": {
+     "f": "bottom_wide_2.webp",
+     "x": 91,
+     "y": 552
+    },
+    "sweat": {
+     "f": "bottom_sweat_2.webp",
+     "x": 91,
+     "y": 582
+    },
+    "yoga": {
+     "f": "bottom_yoga_2.webp",
+     "x": 91,
+     "y": 610
+    },
+    "longskirt": {
+     "f": "bottom_longskirt_2.webp",
+     "x": 91,
+     "y": 566
+    },
+    "denimskirt": {
+     "f": "bottom_denimskirt_2.webp",
+     "x": 91,
+     "y": 610
+    },
+    "camo": {
+     "f": "bottom_camo_2.webp",
+     "x": 91,
+     "y": 610
+    }
+   },
+   "shoes": {
+    "pink": {
+     "f": "shoes_pink_2.webp",
+     "x": 106,
+     "y": 996
+    },
+    "boot": {
+     "f": "shoes_boot_2.webp",
+     "x": 105,
+     "y": 986
+    },
+    "hightop": {
+     "f": "shoes_hightop_2.webp",
+     "x": 104,
+     "y": 969
+    },
+    "combat": {
+     "f": "shoes_combat_2.webp",
+     "x": 103,
+     "y": 927
+    },
+    "loafer": {
+     "f": "shoes_loafer_2.webp",
+     "x": 102,
+     "y": 921
+    },
+    "redcanvas": {
+     "f": "shoes_redcanvas_2.webp",
+     "x": 104,
+     "y": 1013
+    },
+    "rain": {
+     "f": "shoes_rain_2.webp",
+     "x": 103,
+     "y": 875
+    },
+    "running": {
+     "f": "shoes_running_2.webp",
+     "x": 104,
+     "y": 1009
+    },
+    "mary": {
+     "f": "shoes_mary_2.webp",
+     "x": 104,
+     "y": 982
+    },
+    "sandal": {
+     "f": "shoes_sandal_2.webp",
+     "x": 105,
+     "y": 1004
+    },
+    "snow": {
+     "f": "shoes_snow_2.webp",
+     "x": 84,
+     "y": 865
+    }
+   },
+   "acc": {
+    "glass": {
+     "f": "acc_glass_2.webp",
+     "x": 186,
+     "y": 182
+    },
+    "band": {
+     "f": "acc_band_2.webp",
+     "x": 68,
+     "y": 63
+    },
+    "bow": {
+     "f": "acc_bow_2.webp",
+     "x": 135,
+     "y": 121
+    },
+    "sun": {
+     "f": "acc_sun_2.webp",
+     "x": 160,
+     "y": 190
+    },
+    "chain": {
+     "f": "acc_chain_2.webp",
+     "x": 199,
+     "y": 345
+    },
+    "phones": {
+     "f": "acc_phones_2.webp",
+     "x": 152,
+     "y": 349
+    },
+    "beret": {
+     "f": "acc_beret_2.webp",
+     "x": 32,
+     "y": 3
+    },
+    "scarf": {
+     "f": "acc_scarf_2.webp",
+     "x": 167,
+     "y": 314
+    },
+    "catears": {
+     "f": "acc_catears_2.webp",
+     "x": 73,
+     "y": 26
+    },
+    "flower": {
+     "f": "acc_flower_2.webp",
+     "x": 77,
+     "y": 42
+    }
+   },
+   "cut": 627,
+   "hipL": 179,
+   "hipR": 376,
+   "eyeC": [
+    [
+     263.9,
+     225.8,
+     65
+    ],
+    [
+     363.5,
+     221.0,
+     64
+    ]
+   ],
+   "sneak1": {
+    "f": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbYAAAD4CAYAAACALMPYAAAEN0lEQVR42u3c0Y0iMRBAwdeI/FM2P0QwEiPjqcpgfV4/t+F21lorHmdmxircb9ffN/vh3H/bJ3pZAnDwgbABgLCBaQ0QNgAQNjCtgbABgLABgLBBniHzf9hA2HCQAQgbgMlc2DCt4RkShA0AhA0AhI08O+UZEhA2wEUHYcMhBiBsACBskM/XAGEjz5DYEyBsAAgbkGdIEDby5AQgbIDLDggbAAgb5PM1EDby5AS40AgbAAgbuLWb4kHYcIABCBsAwgbkywMgbAAgbAAgbPniiC+O5BkShA1w4QFhAzCxI2wAIGzgtg4IGwDCRr4gACBskGdIQNgAQNgAQNggz5DYB8IGAMIGAMIGeX4ChA0AhA0AYSN/dYQ8Q2IvCBsACBtgygBhA1EAhA0AYQMAYYM8QwLCBuCig7ABgLDBk27npg2EDQCEDbdx6wkIGwAIG2AStXYIGzjAQNgAQNjAtAYIGwAIG2AqBWEDBz72hrABgLCBG7mfF4QNAIQNTC+AsDmgsV9A2ABcABA2cGgBwgYAwgamNWuAsAGAsIFJBRA2QORB2ABEH2Hzi4g1AmEDxB6EDRzggLABgLCBac36gLABIGwAmGCFDRxS1gmEDYcTgLABgLBhgjXBgrABLgIgbADijrCBAwoQNsCFAIQNAGHDjdsaAMIGAMIGmHhB2MChDAgbAMIGmHz9zAgbAAgbuHEDwga4KICwOZAAhA0AhA1MqYCwAYCwASZhhM0SACBsYKrAHkLYAEDYcAPFXgJhA0DYwDQBCBsACBtgMgZhAwBhA0DYIM9jgLABgLABJmQQNgAQNgCEjTwdAQgbiDYgbIALBQgbAAgbAMIGAMIGAMIGAMIG5JuRIGw4WAFhAwBhA4DbvS0BgGdtYQMQMoQNQMwQNgBBQ9gABE3YwCGDvYawgcMF+w5hw6EC9h/ChgMFQNgQNOxF8ie1wEECCBuiBvYjwoZDBEDYEDUAYQNcdhA2cIABwsbGZmasAiBsAKZ5hA0HF/YI5C+PAGfE7Y5nbxHFxAYcMbmtL6uMsAF/HzdBQ9iAY+ImauQzNhwk7LSPrn7uZh9yxdg4/i+bg4Sd9qE9iIkNUxr2GeQzNgeKwwYQNk6Mm69PA/mMDQBMbAAgbAAgbAAIGwAIGwAIGwAIGwAIGwDCBgDCBgDCBgDCBgDCBoCwAYCwAYCwAYCwAYCwASBsACBsACBsACBsACBsAAgbAAgbAAgbAAgbAAgbAMIGAMIGAMIGAMIGAMIGgLABgLABgLABgLABIGyWAABhAwBhAwBhAwBhA0DYAEDYAEDYAEDYAEDYABA2ABA2ABA2ABA2ABA2AIQNAIQNAIQNAIQNAIQNAGEDAGEDAGEDAGEDAGEDQNgAQNgAQNgAQNgAQNgAEDYAEDYAEDYAEDYAEDYAhA0AhA0AhA0AhA0AYQMAYQMAYQOAH/sAZEIoYmRcHa8AAAAASUVORK5CYII=",
+    "x": 0,
+    "y": 874
+   },
+   "leg": {
+    "py": 707,
+    "pts": [
+     [
+      259,
+      707
+     ],
+     [
+      259,
+      805
+     ],
+     [
+      255,
+      825
+     ],
+     [
+      250,
+      845
+     ],
+     [
+      244,
+      865
+     ],
+     [
+      236,
+      885
+     ],
+     [
+      230,
+      905
+     ],
+     [
+      227,
+      925
+     ],
+     [
+      225,
+      945
+     ],
+     [
+      224,
+      965
+     ],
+     [
+      224,
+      985
+     ],
+     [
+      224,
+      1005
+     ],
+     [
+      225,
+      1025
+     ],
+     [
+      228,
+      1045
+     ],
+     [
+      230,
+      1127
+     ]
+    ]
+   }
+  },
+  {
+   "w": 430,
+   "h": 1121,
+   "fig": {
+    "長捲髮": "fig_long_3.webp",
+    "鮑伯頭": "fig_bob_3.webp",
+    "馬尾": "fig_pony_3.webp",
+    "丸子頭": "fig_buns_3.webp",
+    "短髮": "fig_pixie_3.webp",
+    "雙馬尾": "fig_twin_3.webp",
+    "平頭": "fig_crop_3.webp",
+    "韓系短髮": "fig_twoblock_3.webp",
+    "狼尾": "fig_wolf_3.webp"
+   },
+   "hair": {
+    "長捲髮": {
+     "f": "hair_long_3.webp",
+     "x": 20,
+     "y": 8
+    },
+    "鮑伯頭": {
+     "f": "hair_bob_3.webp",
+     "x": 63,
+     "y": 8
+    },
+    "馬尾": {
+     "f": "hair_pony_3.webp",
+     "x": 25,
+     "y": 15
+    },
+    "丸子頭": {
+     "f": "hair_buns_3.webp",
+     "x": 66,
+     "y": 23
+    },
+    "短髮": {
+     "f": "hair_pixie_3.webp",
+     "x": 66,
+     "y": 8
+    },
+    "雙馬尾": {
+     "f": "hair_twin_3.webp",
+     "x": 33,
+     "y": 13
+    },
+    "平頭": {
+     "f": "hair_crop_3.webp",
+     "x": 68,
+     "y": 8
+    },
+    "韓系短髮": {
+     "f": "hair_twoblock_3.webp",
+     "x": 71,
+     "y": 14
+    },
+    "狼尾": {
+     "f": "hair_wolf_3.webp",
+     "x": 59,
+     "y": 8
+    }
+   },
+   "eyes": {
+    "圓眼": {
+     "f": "eyes_round_3.webp",
+     "x": 197,
+     "y": 156
+    },
+    "貓眼": {
+     "f": "eyes_cat_3.webp",
+     "x": 199,
+     "y": 145
+    },
+    "閃亮": {
+     "f": "eyes_sparkle_3.webp",
+     "x": 196,
+     "y": 128
+    },
+    "溫柔": {
+     "f": "eyes_gentle_3.webp",
+     "x": 206,
+     "y": 158
+    },
+    "笑眼": {
+     "f": "eyes_happy_3.webp",
+     "x": 198,
+     "y": 142
+    },
+    "眼線": {
+     "f": "eyes_liner_3.webp",
+     "x": 197,
+     "y": 145
+    }
+   },
+   "brows": {
+    "自然": {
+     "f": "brows_natural_3.webp",
+     "x": 266,
+     "y": 140
+    },
+    "粗眉": null,
+    "細眉": {
+     "f": "brows_thin_3.webp",
+     "x": 267,
+     "y": 142
+    },
+    "上揚": {
+     "f": "brows_raised_3.webp",
+     "x": 262,
+     "y": 129
+    },
+    "八字": null
+   },
+   "mouth": {
+    "微笑": {
+     "f": "mouth_smile_3.webp",
+     "x": 293,
+     "y": 297
+    },
+    "開心": {
+     "f": "mouth_open_3.webp",
+     "x": 282,
+     "y": 282
+    },
+    "小嘴": {
+     "f": "mouth_small_3.webp",
+     "x": 293,
+     "y": 298
+    },
+    "貓嘴": {
+     "f": "mouth_catmouth_3.webp",
+     "x": 293,
+     "y": 295
+    },
+    "露齒": {
+     "f": "mouth_grin_3.webp",
+     "x": 282,
+     "y": 283
+    },
+    "嘟嘴": {
+     "f": "mouth_pout_3.webp",
+     "x": 293,
+     "y": 281
+    }
+   },
+   "top": {
+    "pink": {
+     "f": "top_pink_3.webp",
+     "x": 148,
+     "y": 362
+    },
+    "tank": {
+     "f": "top_tank_3.webp",
+     "x": 148,
+     "y": 354
+    },
+    "stripe": {
+     "f": "top_stripe_3.webp",
+     "x": 146,
+     "y": 356
+    },
+    "hoodie": {
+     "f": "top_hoodie_3.webp",
+     "x": 98,
+     "y": 298
+    },
+    "yellow": {
+     "f": "top_yellow_3.webp",
+     "x": 148,
+     "y": 354
+    },
+    "leather": {
+     "f": "top_leather_3.webp",
+     "x": 99,
+     "y": 313
+    },
+    "denim": {
+     "f": "top_denim_3.webp",
+     "x": 98,
+     "y": 309
+    },
+    "blackhood": {
+     "f": "top_blackhood_3.webp",
+     "x": 97,
+     "y": 305
+    },
+    "shirt": {
+     "f": "top_shirt_3.webp",
+     "x": 104,
+     "y": 327
+    },
+    "sweater": {
+     "f": "top_sweater_3.webp",
+     "x": 102,
+     "y": 360
+    },
+    "flannel": {
+     "f": "top_flannel_3.webp",
+     "x": 98,
+     "y": 310
+    },
+    "varsity": {
+     "f": "top_varsity_3.webp",
+     "x": 101,
+     "y": 319
+    },
+    "sailor": {
+     "f": "top_sailor_3.webp",
+     "x": 104,
+     "y": 363
+    },
+    "jersey": {
+     "f": "top_jersey_3.webp",
+     "x": 148,
+     "y": 357
+    },
+    "floral": {
+     "f": "top_floral_3.webp",
+     "x": 132,
+     "y": 356
+    },
+    "cardigan": {
+     "f": "top_cardigan_3.webp",
+     "x": 100,
+     "y": 363
+    },
+    "track": {
+     "f": "top_track_3.webp",
+     "x": 102,
+     "y": 308
+    },
+    "polo": {
+     "f": "top_polo_3.webp",
+     "x": 146,
+     "y": 319
+    },
+    "ruffle": {
+     "f": "top_ruffle_3.webp",
+     "x": 126,
+     "y": 353
+    },
+    "neon": {
+     "f": "top_neon_3.webp",
+     "x": 146,
+     "y": 358
+    }
+   },
+   "bottom": {
+    "jogger": {
+     "f": "bottom_jogger_3.webp",
+     "x": 104,
+     "y": 613
+    },
+    "skirt": {
+     "f": "bottom_skirt_3.webp",
+     "x": 102,
+     "y": 613
+    },
+    "jeans": {
+     "f": "bottom_jeans_3.webp",
+     "x": 105,
+     "y": 613
+    },
+    "cargo": {
+     "f": "bottom_cargo_3.webp",
+     "x": 104,
+     "y": 613
+    },
+    "ripped": {
+     "f": "bottom_ripped_3.webp",
+     "x": 105,
+     "y": 613
+    },
+    "dshorts": {
+     "f": "bottom_dshorts_3.webp",
+     "x": 104,
+     "y": 613
+    },
+    "tennis": {
+     "f": "bottom_tennis_3.webp",
+     "x": 104,
+     "y": 613
+    },
+    "plaid": {
+     "f": "bottom_plaid_3.webp",
+     "x": 105,
+     "y": 598
+    },
+    "wide": {
+     "f": "bottom_wide_3.webp",
+     "x": 101,
+     "y": 555
+    },
+    "sweat": {
+     "f": "bottom_sweat_3.webp",
+     "x": 105,
+     "y": 580
+    },
+    "yoga": {
+     "f": "bottom_yoga_3.webp",
+     "x": 105,
+     "y": 599
+    },
+    "longskirt": {
+     "f": "bottom_longskirt_3.webp",
+     "x": 105,
+     "y": 565
+    },
+    "denimskirt": {
+     "f": "bottom_denimskirt_3.webp",
+     "x": 105,
+     "y": 600
+    },
+    "camo": {
+     "f": "bottom_camo_3.webp",
+     "x": 105,
+     "y": 599
+    }
+   },
+   "shoes": {
+    "pink": {
+     "f": "shoes_pink_3.webp",
+     "x": 110,
+     "y": 1010
+    },
+    "boot": {
+     "f": "shoes_boot_3.webp",
+     "x": 109,
+     "y": 976
+    },
+    "hightop": {
+     "f": "shoes_hightop_3.webp",
+     "x": 110,
+     "y": 1008
+    },
+    "combat": {
+     "f": "shoes_combat_3.webp",
+     "x": 109,
+     "y": 938
+    },
+    "loafer": {
+     "f": "shoes_loafer_3.webp",
+     "x": 110,
+     "y": 973
+    },
+    "redcanvas": {
+     "f": "shoes_redcanvas_3.webp",
+     "x": 109,
+     "y": 1013
+    },
+    "rain": {
+     "f": "shoes_rain_3.webp",
+     "x": 109,
+     "y": 891
+    },
+    "running": {
+     "f": "shoes_running_3.webp",
+     "x": 110,
+     "y": 1012
+    },
+    "mary": {
+     "f": "shoes_mary_3.webp",
+     "x": 109,
+     "y": 988
+    },
+    "sandal": {
+     "f": "shoes_sandal_3.webp",
+     "x": 110,
+     "y": 1007
+    },
+    "snow": {
+     "f": "shoes_snow_3.webp",
+     "x": 88,
+     "y": 869
+    }
+   },
+   "acc": {
+    "glass": {
+     "f": "acc_glass_3.webp",
+     "x": 193,
+     "y": 185
+    },
+    "band": {
+     "f": "acc_band_3.webp",
+     "x": 65,
+     "y": 62
+    },
+    "bow": {
+     "f": "acc_bow_3.webp",
+     "x": 130,
+     "y": 121
+    },
+    "sun": {
+     "f": "acc_sun_3.webp",
+     "x": 157,
+     "y": 190
+    },
+    "chain": {
+     "f": "acc_chain_3.webp",
+     "x": 193,
+     "y": 348
+    },
+    "phones": {
+     "f": "acc_phones_3.webp",
+     "x": 154,
+     "y": 336
+    },
+    "beret": {
+     "f": "acc_beret_3.webp",
+     "x": 28,
+     "y": 3
+    },
+    "scarf": {
+     "f": "acc_scarf_3.webp",
+     "x": 166,
+     "y": 313
+    },
+    "catears": {
+     "f": "acc_catears_3.webp",
+     "x": 69,
+     "y": 29
+    },
+    "flower": {
+     "f": "acc_flower_3.webp",
+     "x": 77,
+     "y": 34
+    }
+   },
+   "cut": 617,
+   "hipL": 186,
+   "hipR": 358,
+   "eyeC": [
+    [
+     260.4,
+     225.4,
+     71
+    ],
+    [
+     357.0,
+     220.4,
+     68
+    ]
+   ],
+   "sneak1": {
+    "f": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAa4AAAD3CAYAAABFA7ARAAAEE0lEQVR42u3dMZbiMBBAwd887n9lkRCRQGCDbapuMEbb35Jm2FlrreDFzIyn8N4V//347K//GZ/dzSMAAw2ECwCECwCEC3JMCMIF4AUF4QIA4SK/Du0tHIQLAIQLuy18/iBckGNCEC68bQMIFwAIF2DHjXBhaOV+CxAuABAu7LYA4QK8vIBwQe63AOHCmzYgXAAgXAAgXOSYMPdb1gHCBQDCBQDCReV4CBAuyP0WIFwAIFwACBe538JaAOGC3G8BwgWAcAGAcJE7DchRMcIFhhYIFwAIFwAIF+SYEIQLAISL/EYhgHABIFyQ+y1AuABAuAAQLoAcGSNcYFgBwgWAcJG/4QIQLgAQLsj9FggXAAgXAAgX5JjQz45wAYg5wgUAwgXerkG4AEC4AEC4IMeEngPCBQDCBQDCBTkeA+EC8EKDcAEGNggXBhMgXCDigHABgHABdqIIFxjOgHABgHABIFyQY0LPyM+OcAGAcAEgXJBjIM8KhAsDCUC4ABAusNMEhAsQexAuAIQL7BywThAuABAuwC4E4QKDFxAuABAu7EKwXhAuABAusFMAhAsA4QL4h92r3blwAYBwgTdoQLgAEC7ALhaEC0MIQLgQZUC4AC8FIFwAIFwACBfkKAtrBuECDHoQLgCEC2/OAMIFQgwIFwDCBdjdgnABgHABIFyQoytAuABAuAC7XIQLAIQLAISLHPcAwgXiCwgX4KUBhAtAeIULAIQLAIQLAOGC3FHgM0C4AEC4ABAuABAuABAucrkOCBeAlx+ECwxLQLgAEC4AEC4AEC4AhAsAhAvIb3mCcAEgXABXMjPjKQgXAAgXAAgXAMIFAMIFAMIFgHABwJfcPQIg3/SBcAEIFcIFIFgIFyBYCBfsMmh8txyihXBxqoFiIGGNIFwYJFhrCBcYIlhvCBcGCIBwIVhYe+QrnzA4AISLjvvfl4sWIFwAIFzkiBAQLkQLrAmECwCEC7DrQrgAhJL8ATJwiZjs+U3+YoUdF3CKuKwnTxfhAnaL11ahESyEC0OEU6wXuyxyx4VQ8cs19OndlzWHcCFaHD5g1hrChWhhbZE7Lv5igLhXAI5sDCgA7LgAQLgAQLgAEC4AEC4AEC4AhAsAhAsAhAsA4QIA4QIA4QJAuABAuABAuAAQLgAQLgAQLgCECwCECwCECwDhAgDhAgDhAkC4AEC4AEC4ABAuABAuABAuAIQLAIQLAIQLAOECAOECAOECQLgAQLgAQLgAEC4AEC4AEC4AhAsAhAsAhAsA4QIA4QIA4QJAuABAuABAuAAQLgAQLgAQLgCECwCECwCECwDhAgDhAgDhAkC4AEC4AEC4ABAuABAuABAuAIQLAIQLAIQLAOECAOECAOECQLgAQLgAQLgAEC4AEC4A2NQD8MXgnIQwltUAAAAASUVORK5CYII=",
+    "x": 0,
+    "y": 874
+   },
+   "leg": {
+    "py": 682,
+    "pts": [
+     [
+      261,
+      682
+     ],
+     [
+      261,
+      762
+     ],
+     [
+      258,
+      782
+     ],
+     [
+      256,
+      802
+     ],
+     [
+      251,
+      822
+     ],
+     [
+      246,
+      842
+     ],
+     [
+      241,
+      862
+     ],
+     [
+      232,
+      882
+     ],
+     [
+      228,
+      902
+     ],
+     [
+      225,
+      922
+     ],
+     [
+      224,
+      942
+     ],
+     [
+      224,
+      962
+     ],
+     [
+      224,
+      982
+     ],
+     [
+      224,
+      1002
+     ],
+     [
+      224,
+      1022
+     ],
+     [
+      228,
+      1042
+     ],
+     [
+      230,
+      1126
+     ]
+    ]
+   }
+  }
+ ],
+ "hairLum": 0.2986193912257259,
+ "pets": [
+  "cat",
+  "dog",
+  "bird"
+ ]
+}

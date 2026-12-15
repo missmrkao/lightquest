@@ -1,0 +1,2094 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="輕盈冒險">
+<meta name="theme-color" content="#6FB7E8">
+<link rel="apple-touch-icon" href="icons/avatar.png">
+<title>輕盈冒險</title>
+<meta name="claude:search" content="A cute vertical mobile habit game for weight loss. Create a chibi character, set daily tasks, log weight every day, level up with glowing effects and watch the character slim down while walking along a city park path. Hatch pet eggs at weight milestones and buy outfits. Similar to RPG quest and pet-raising games.">
+<style>
+:root{
+  --ink:#4a3029; --paper:#FFF8E9; --paper2:#F6E7C8; --wood:#8B5A2B; --wood2:#6B4220;
+  --gold1:#FFE27A; --gold2:#F5A623; --green:#5DBB63; --red:#E5604F; --exp:#7AD3FF;
+  --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b2140;color:var(--ink);
+  font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+#app{position:relative;max-width:440px;height:100dvh;margin:0 auto;overflow:hidden;background:#87c7ef}
+img.i{width:1.3em;height:1.3em;vertical-align:-0.3em;object-fit:contain;pointer-events:none}
+img.i.big{width:34px;height:34px}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.panel{background:var(--paper);border:3px solid var(--wood);border-radius:18px;
+  box-shadow:inset 0 0 0 3px #fff6,0 6px 0 var(--wood2),0 10px 18px #0004;position:relative}
+.ribbon{display:inline-block;background:linear-gradient(#E9774F,#C9503A);color:#fff;font-weight:800;
+  padding:6px 22px;border-radius:10px;border:3px solid #8a2f22;box-shadow:0 4px 0 #8a2f22;letter-spacing:2px;text-shadow:0 2px 0 #8a2f22}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:14px;
+  font-weight:800;font-size:17px;background:linear-gradient(var(--gold1),var(--gold2));border:3px solid var(--wood2);
+  box-shadow:0 5px 0 var(--wood2);color:var(--wood2);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood2)}
+.btn.green{background:linear-gradient(#8EE08F,#4CAF50);color:#fff;text-shadow:0 2px 0 #2e7d32;border-color:#2e6b30;box-shadow:0 5px 0 #2e6b30}
+.btn.gray{background:linear-gradient(#eee,#c9c2b6);color:#6b6157;border-color:#8a8073;box-shadow:0 5px 0 #8a8073}
+.btn.red{background:linear-gradient(#ff9a8a,#E5604F);color:#fff;border-color:#8a2f22;box-shadow:0 5px 0 #8a2f22;text-shadow:0 2px 0 #8a2f22}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:11px;box-shadow:0 3px 0 var(--wood2)}
+.btn.block{display:flex;width:100%}
+.btn[disabled]{filter:grayscale(1);opacity:.6;pointer-events:none}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-weight:800;font-size:14px;color:var(--wood)}
+.field input,.field select{padding:11px 12px;border-radius:12px;border:2px solid #d7bf95;background:#fff;font-size:17px;width:100%;min-width:0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.hint{font-size:13px;color:#8a6a4a;line-height:1.5}
+.warn{font-size:13px;color:#c0392b;font-weight:700}
+h2{margin:0 0 10px;font-size:20px;display:flex;align-items:center;gap:6px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;background:#2b2140;z-index:200}
+
+/* 場景：城市綠園道，背景一直往左輪播 */
+.scene{position:absolute;left:0;right:0;top:0;height:60%;overflow:hidden}
+.scroller{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%;background-position:0 0;
+  animation:scroll var(--dur,30s) linear infinite}
+@keyframes scroll{to{background-position:calc(-1 * var(--tile,1500px)) 0}}
+.scroller.paused{animation-play-state:paused}
+.tint{position:absolute;inset:0;pointer-events:none}
+.hero-wrap{position:absolute;left:50%;bottom:16%;height:47%;transform:translateX(-50%);z-index:3}
+.hero{height:100%;position:relative}
+.hero canvas{height:100%;display:block}
+/* 走路：兩張圖輪流切換 */
+.hero .f2,.pet .f2{display:none}
+.hero.walk.alt .f1,.pet.walk.alt .f1{display:none}
+.hero.walk.alt .f2,.pet.walk.alt .f2{display:block}
+/* 走路節奏：每一步中間身體微微上提，像真的在走 */
+.hero.walk{transition:transform .12s ease-out}
+.hero.walk.up{transform:translateY(-4px)}
+.hero-shadow{position:absolute;left:50%;bottom:-1%;width:70%;height:6%;transform:translateX(-50%);background:radial-gradient(#0006,#0000 70%)}
+.pet{position:absolute;width:max-content;left:calc(50% + 62px);bottom:13%;height:15%;z-index:4;cursor:grab;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none}
+.pet img,.egg img{-webkit-user-drag:none;pointer-events:none}
+.pet.dragging,.egg.dragging{filter:drop-shadow(0 6px 6px #0005);cursor:grabbing}
+.pet img{height:100%;display:block}
+.pet-shadow{position:absolute;left:10%;right:10%;bottom:-4%;height:12%;background:radial-gradient(#0005,#0000 70%)}
+.egg{position:absolute;width:max-content;left:calc(50% - 118px);bottom:15%;height:12%;z-index:4;cursor:grab;transform:translateX(-50%);touch-action:none;user-select:none}
+.egg img{height:100%;display:block;filter:drop-shadow(0 0 8px #fff8);animation:eggbob .6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes eggbob{50%{transform:translateY(-7px) rotate(5deg)}}
+.eggpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.eggpick button{background:#fff;border:3px solid #e7d6b5;border-radius:16px;padding:8px 4px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:4px}
+.eggpick button:active{border-color:var(--gold2)}
+.eggpick img{height:96px}
+.shakeegg{height:150px;display:block;margin:8px auto;animation:eggshake .5s ease-in-out 3}
+@keyframes eggshake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.psteps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.psteps div{background:#fff;border:2px solid #e7d6b5;border-radius:12px;padding:6px 2px;text-align:center;font-size:11px;font-weight:800;color:#8a6a4a}
+.psteps div.on{border-color:var(--gold2);background:#fff6d8;color:var(--ink)}
+.psteps div.lock img{filter:grayscale(1) brightness(1.6);opacity:.5}
+.psteps img{height:54px;display:block;margin:0 auto 2px}
+.goalpick{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.goalpick>button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:3px solid #e2cba3;background:#fff;text-align:left}
+.goalpick>button.on{border-color:var(--gold2);background:#fff6d8}
+.goalpick b{font-size:17px;display:block}.goalpick small{color:#8a6a4a;font-weight:700}
+.goalpick img{width:44px;height:44px}
+.petlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.petlist button{background:#fff;border:2px solid #e7d6b5;border-radius:14px;padding:6px;font-weight:800;font-size:13px}
+.petlist button.on{border-color:var(--gold2);box-shadow:0 0 0 3px #ffd66b88}
+.petlist img{height:80px;display:block;margin:0 auto}
+.petsay{position:absolute;z-index:6;background:#fff;border:3px solid var(--wood);border-radius:14px;padding:4px 10px;font-weight:900;font-size:14px;animation:up 1.4s ease-out forwards;pointer-events:none}
+.hero.victory{animation:victory 1.2s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
+@keyframes victory{0%{transform:translateY(0) scale(1)}18%{transform:translateY(6px) scale(1.06,.92)}42%{transform:translateY(-70px) scale(.96,1.06) rotate(-6deg)}62%{transform:translateY(-70px) rotate(6deg)}84%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+/* 對話框固定在頭的右側（跟眼睛差不多高），尖角朝左指向臉 */
+.bubble{position:absolute;z-index:5;top:9%;left:calc(100% + 2px);width:max-content;max-width:132px;background:#fff;border:3px solid var(--wood);border-radius:16px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.35;animation:pop .3s;box-shadow:0 4px 0 #0002;transform-origin:0 30%}
+.bubble:before{content:"";position:absolute;left:-17px;top:14px;border-style:solid;border-width:10px 17px 10px 0;border-color:transparent var(--wood) transparent transparent}
+.bubble:after{content:"";position:absolute;left:-11px;top:17px;border-style:solid;border-width:7px 11px 7px 0;border-color:transparent #fff transparent transparent}
+.bubble.weight:after{border-color:transparent #fff3c4 transparent transparent}
+.bubble.weight{background:#fff3c4;cursor:pointer;animation:pop .3s,nudge 1.6s .3s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.weigh-dock{position:absolute;right:0;top:50%;z-index:6;display:flex;align-items:center;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.weigh-dock.closed{transform:translateX(74px)}
+.dock-handle{width:26px;height:58px;border-radius:14px 0 0 14px;background:linear-gradient(var(--gold1),var(--gold2));border:3px solid var(--wood2);border-right:0;
+  color:var(--wood2);font-weight:900;font-size:18px;box-shadow:-2px 3px 6px #0003;margin-right:-2px;position:relative}
+.weigh-dock.closed.todo .dock-handle:after{content:"";position:absolute;top:-5px;left:-5px;width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.weigh-btn{position:relative;margin-right:4px;width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#ffe7f0);border:4px solid var(--wood);box-shadow:0 5px 0 var(--wood2),0 8px 14px #0004;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:var(--wood2)}
+.weigh-btn img{width:42px;height:42px}
+.weigh-btn.todo{animation:pulse2 1.4s ease-in-out infinite}
+.weigh-btn.todo:after{content:"!";position:absolute;top:-6px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;line-height:22px;text-align:center;border:2px solid #fff}
+.weigh-btn.done:after{content:"✓";position:absolute;top:-6px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:14px;line-height:22px;text-align:center;border:2px solid #fff}
+@keyframes pulse2{50%{transform:scale(1.08)}}
+/* 量體重小抽屜：按鈕放在面板裡，左邊是拉把 */
+.weigh-dock{display:flex;align-items:stretch;background:var(--paper);border:3px solid var(--wood);border-right:0;border-radius:18px 0 0 18px;
+  box-shadow:-3px 4px 0 var(--wood2),0 8px 14px #0004;overflow:visible}
+.weigh-dock.closed{transform:translateX(calc(100% - 25px))}
+.dock-handle{width:22px;height:auto;margin:0;border:0;border-right:2px dashed #d7bf95;border-radius:15px 0 0 15px;box-shadow:none;
+  background:linear-gradient(var(--gold1),var(--gold2));color:var(--wood2);font-size:16px}
+.weigh-btn{width:auto;height:auto;margin:0;padding:8px 10px 6px;border:0;border-radius:0;background:none;box-shadow:none;animation:none!important;gap:2px}
+.weigh-btn img{width:40px;height:40px}
+.weigh-btn.todo img{animation:pulse2 1.4s ease-in-out infinite}
+.weigh-btn.todo:after,.weigh-btn.done:after{top:2px;right:2px;width:20px;height:20px;font-size:13px;line-height:17px}
+.weigh-dock.closed .weigh-btn:after{display:none}
+
+.hud{position:relative;z-index:8;padding:calc(var(--sat) + 10px) 12px 0;display:flex;flex-direction:column;gap:8px}
+.hudbar{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.lv{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold2));border:3px solid var(--wood2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:900;color:var(--wood2);flex:none}
+.lv small{font-size:10px}.lv b{font-size:20px}
+.hudmid{flex:1;min-width:0}
+.hudmid .nm{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expbar{height:14px;border-radius:9px;background:#e4d3b0;border:2px solid var(--wood);overflow:hidden;margin-top:4px;position:relative}
+.expbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#bdf0ff,var(--exp));border-radius:6px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.expbar em{position:absolute;inset:0;font-size:10px;font-style:normal;font-weight:900;text-align:center;line-height:11px;color:#24506b}
+.money{display:flex;flex-direction:column;gap:3px;align-items:flex-end;font-weight:900;font-size:14px}
+.money span{background:#fff;border:2px solid #e2cba3;border-radius:10px;padding:1px 8px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.gear img{width:32px;height:32px}
+.dayinfo{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pill{background:#fffe;border:2px solid var(--wood);border-radius:20px;padding:3px 10px;font-weight:900;font-size:13px;box-shadow:0 3px 0 var(--wood2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+
+.lower{position:absolute;left:0;right:0;top:58%;bottom:0;display:flex;flex-direction:column;z-index:7}
+.questbox{margin:0 10px;flex:1;min-height:0;display:flex;flex-direction:column;padding:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.questbox .qhead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}
+.questbox .qhead b{font-size:18px;display:flex;align-items:center;gap:6px}
+.qscroll{overflow:auto;padding:4px 12px 14px;flex:1}
+.qsec{font-weight:900;color:var(--wood);font-size:13px;margin:8px 2px 6px;letter-spacing:1px}
+.quest{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e7d6b5;border-radius:14px;padding:8px 10px 8px 8px;margin-bottom:8px;position:relative;overflow:hidden}
+.quest .qi{width:48px;height:48px;flex:none;border-radius:12px;background:#fff6e2;border:2px solid #f0dcb4;display:flex;align-items:center;justify-content:center}
+.quest .qi img{width:40px;height:40px}
+.quest .tx{flex:1;min-width:0}
+.quest .tx b{display:block;font-size:16px}
+.quest .tx small{font-size:12px;color:#8a6a4a;font-weight:700}
+.quest .rw{font-size:11px;color:#2b7bb0;font-weight:800;display:inline-flex;align-items:center;gap:2px}
+.quest .rw img{width:14px;height:14px}
+.quest.done{background:#eefbe9;border-color:#a8dca0}
+.quest.done .tx b{color:#6a9a62}
+.stamp{width:54px;height:54px;border-radius:50%;border:3px solid #4CAF50;color:#4CAF50;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:13px;flex:none;background:#fff8}
+.quest.justdone .stamp{animation:stampin .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampin{from{transform:rotate(-14deg) scale(2.4);opacity:0}}
+.quest.justdone:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#fff0 30%,#fffc 50%,#fff0 70%);animation:shine .7s}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.prog{height:6px;background:#eee;border-radius:5px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--green)}
+
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:9;display:flex;background:linear-gradient(#7a4a22,#5a3416);border-top:3px solid #3e230d;padding:4px 6px calc(var(--sab) + 4px)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;color:#f3dcb4;font-weight:800;font-size:12px;padding:3px 0;border-radius:12px;position:relative}
+.nav button img{width:40px;height:40px;transition:transform .2s}
+.nav button.on{background:#ffffff22;color:#fff}
+.nav button.on img{transform:scale(1.12) translateY(-2px)}
+.nav .lock{position:absolute;top:0;right:18%;width:20px;height:20px}
+.lower,.page{padding-bottom:calc(var(--sab) + 66px)}
+
+.page{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 112px);bottom:0;z-index:7;display:flex;flex-direction:column;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.page .phead{padding:12px 14px 6px;display:flex;align-items:center;justify-content:space-between}
+.page .phead b{font-size:18px;display:flex;align-items:center;gap:6px}
+.page .pbody{overflow:auto;padding:4px 12px 16px;flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 13px;border-radius:12px;background:var(--paper2);border:2px solid #d7bf95;font-weight:800;font-size:14px;color:var(--wood)}
+.tab.on{background:linear-gradient(var(--gold1),var(--gold2));border-color:var(--wood2);color:var(--wood2)}
+.shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.item{background:#fff;border:2px solid #e7d6b5;border-radius:14px;padding:4px 4px 8px;text-align:center;position:relative;min-width:0}
+.item .pv{height:118px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.item .pv canvas{max-width:100%;max-height:100%}
+.item b{display:block;font-size:13px}
+.item .price{font-size:13px;font-weight:900;color:#b7791f;display:inline-flex;align-items:center;gap:2px}
+.item .price img{width:16px;height:16px}
+.item.on{border-color:var(--gold2);box-shadow:0 0 0 3px #ffd66b88}
+.item .tag{position:absolute;top:4px;left:4px;font-size:10px;background:var(--green);color:#fff;border-radius:6px;padding:1px 5px;font-weight:800;z-index:2}
+.locked{text-align:center;padding:30px 10px}
+.mini-hero{height:220px;display:flex;justify-content:center}
+.mini-hero canvas{height:100%}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.stat div{background:#fff;border:2px solid #e7d6b5;border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:22px}
+.stat small{color:#8a6a4a;font-weight:700}
+.wlist{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.wlist div{display:grid;grid-template-columns:1fr auto 56px;gap:8px;background:#fff;border-radius:10px;padding:7px 10px;border:1px solid #eee2c8;align-items:center}
+.wlist .dn{color:#3d8b40;font-weight:800;text-align:right}.wlist .up{color:#c0392b;font-weight:800;text-align:right}.wlist .eq{color:#8a6a4a;text-align:right}
+
+.setup-bg{position:absolute;inset:0;background:url(bg_day.jpg) center/auto 100% repeat-x}
+.setup{padding:calc(var(--sat) + 14px) 14px calc(var(--sab) + 14px);display:flex;flex-direction:column;height:100%;position:relative}
+.setup .card{flex:1;overflow:auto;padding:16px 14px;margin-top:12px}
+.setup .steps{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.setup .steps i{width:30px;height:7px;border-radius:9px;background:#fff9;border:1px solid #0002}
+.setup .steps i.on{background:var(--gold2)}
+.setup .foot{display:flex;gap:10px;margin-top:12px}
+.setup .foot .btn{flex:1}
+.title-center{text-align:center}
+.logo{font-size:50px;font-weight:900;color:#fff4c8;letter-spacing:4px;-webkit-text-stroke:9px #6b2a1c;paint-order:stroke fill;
+  text-shadow:0 6px 0 #4a1a10,0 10px 18px #0008;line-height:1.1}
+.tagline{background:#2b1a10cc;color:#fff;font-weight:800;font-size:16px;line-height:1.6;padding:8px 18px;border-radius:16px;border:2px solid #ffe27a88;box-shadow:0 4px 12px #0005}
+.creator .preview{height:44%;min-height:220px;display:flex;justify-content:center;position:relative}
+.creator .preview canvas{height:100%;filter:drop-shadow(0 6px 8px #0004)}
+.creator .preview .dice{position:absolute;right:4px;bottom:4px}
+.crow{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.crow button{flex:0 0 auto;background:#fff;border:3px solid #e7d6b5;border-radius:12px;padding:4px 4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:46px}
+.crow button.on{border-color:var(--gold2);background:#fff6d6}
+.crow i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #0002;box-shadow:inset 0 -4px 6px #0003,inset 0 3px 4px #fff6}
+.crow small{font-size:10px;font-weight:800;color:#6a4a2a}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opt{aspect-ratio:1;border-radius:14px;background:#fff;border:3px solid #e7d6b5;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:0}
+.opt>div{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.opt canvas{max-width:100%;max-height:100%}
+.opt.on{border-color:var(--gold2);box-shadow:0 0 0 3px #ffd66b88}
+.opt span{position:absolute;bottom:2px;left:2px;right:2px;font-size:11px;font-weight:800;background:#fffd;border-radius:6px;padding:0 3px}
+.sw{width:70%;height:70%;border-radius:50%;border:3px solid #0002;box-shadow:inset 0 -6px 8px #0003,inset 0 4px 6px #fff6;margin-bottom:12px}
+.preset{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:5px 10px 5px 6px;border-radius:20px;background:#fff;border:2px solid #e2cba3;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.chip img{width:26px;height:26px}
+.tlist{display:flex;flex-direction:column;gap:8px}
+.titem{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e7d6b5;border-radius:14px;padding:8px 12px}
+.titem>img{width:38px;height:38px}
+.titem .tx{flex:1}
+.titem b{display:block;font-size:16px}
+.titem small{color:#8a6a4a}
+.del{color:var(--red);font-weight:900;font-size:20px;padding:4px 8px}
+.seg{display:flex;background:var(--paper2);border-radius:12px;padding:3px;border:2px solid #d7bf95}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-weight:800;color:var(--wood)}
+.seg button.on{background:#fff;box-shadow:0 2px 4px #0002;color:var(--ink)}
+.dur{display:flex;flex-direction:column;gap:10px}
+.dur button{display:flex;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;border:3px solid #e2cba3;background:#fff;font-size:20px;font-weight:900}
+.dur button.on{border-color:var(--gold2);background:#fff6d8}
+.dur button[disabled]{opacity:.45}
+.dur small{font-size:13px;font-weight:700;color:#8a6a4a}
+.iconpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.iconpick button{aspect-ratio:1;border-radius:10px;border:2px solid #e7d6b5;background:#fff;padding:3px}
+.iconpick button.on{border-color:var(--gold2);background:#fff6d8}
+.iconpick img{width:100%;height:100%}
+
+.modal{position:absolute;inset:0;z-index:50;background:#1d122ccc;display:flex;align-items:center;justify-content:center;padding:18px;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.modal .panel{width:100%;max-height:90%;overflow:auto;padding:18px 16px;animation:popin .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sumgrid div{background:#fff;border:2px solid #e7d6b5;border-radius:12px;padding:10px;text-align:center}
+.sumgrid b{display:block;font-size:26px}
+.sumgrid small{font-weight:800;color:#8a6a4a}
+.stars{text-align:center}
+.stars img{width:48px;height:48px;margin:0 4px;animation:starin .4s backwards}
+@keyframes starin{from{transform:scale(3) rotate(-90deg);opacity:0}}
+.bigicon{width:90px;height:90px;display:block;margin:6px auto;animation:bob2 1.6s ease-in-out infinite}
+@keyframes bob2{50%{transform:translateY(-8px)}}
+.lvup{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#4a2e7aee,#140a22f5);overflow:hidden;animation:fadein .3s}
+.lvup .rays{position:absolute;width:900px;height:900px;left:50%;top:48%;margin:-450px 0 0 -450px;
+  background:repeating-conic-gradient(#ffe48a33 0 8deg,#0000 8deg 20deg);animation:spin 12s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 10%,#0000 60%);mask:radial-gradient(circle,#000 10%,#0000 60%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lvup .glow{position:absolute;width:340px;height:340px;left:50%;top:48%;margin:-170px 0 0 -170px;border-radius:50%;
+  background:radial-gradient(circle,#fff6c8 0%,#ffd84d88 35%,#0000 70%);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.8}}
+.lvup .hero{height:48%;position:relative;z-index:2;filter:drop-shadow(0 0 14px #fff6b0) drop-shadow(0 0 34px #ffd84d)}
+.lvup .hero.victory{animation:heroin .6s cubic-bezier(.3,1.5,.5,1),victory 1.2s .6s cubic-bezier(.3,1.4,.5,1) 2}
+@keyframes heroin{from{transform:scale(.4) translateY(80px);opacity:0}}
+.lvup h1{position:relative;z-index:3;margin:0;font-size:50px;font-weight:900;letter-spacing:2px;color:#fff3a8;
+  text-shadow:0 0 10px #ffb300,0 4px 0 #b86b00,0 0 30px #ffd84d;animation:titlein .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes titlein{from{transform:scale(3);opacity:0}}
+.lvup .sub{position:relative;z-index:3;color:#fff;font-weight:900;font-size:20px;margin-top:6px;text-align:center;line-height:1.5}
+.lvup .tap{position:relative;z-index:3;color:#fffa;font-size:13px;margin-top:14px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.flash{position:absolute;inset:0;background:#fff;z-index:70;animation:flash .9s forwards;pointer-events:none}
+@keyframes flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.spark{position:absolute;z-index:4;pointer-events:none;width:30px;height:30px;animation:burst 1.3s ease-out forwards}
+@keyframes burst{from{transform:translate(0,0) scale(.3) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(200deg);opacity:0}}
+.fly{position:absolute;z-index:80;pointer-events:none;width:26px;height:26px;transition:all .8s cubic-bezier(.5,-0.3,.6,1)}
+.floattxt{position:absolute;z-index:80;pointer-events:none;font-weight:900;font-size:20px;color:#fff;
+  text-shadow:0 2px 0 #0008,0 0 8px #000a;animation:up 1.3s ease-out forwards;white-space:nowrap}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-70px);opacity:0}}
+.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.3)}}
+.toast{position:absolute;left:50%;top:calc(var(--sat) + 120px);transform:translateX(-50%);z-index:90;background:#2b2140ee;color:#fff;font-weight:800;padding:10px 18px;border-radius:14px;animation:toastin .3s;white-space:nowrap}
+@keyframes toastin{from{transform:translateX(-50%) scale(.3);opacity:0}}
+.clegend{display:flex;gap:12px;justify-content:center;font-size:11px;font-weight:800;color:#6a4a2a;margin-top:4px}
+.clegend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.chart{width:100%;background:#fff;border-radius:12px;margin-top:8px;border:2px solid #e7d6b5;display:block}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">載入中…</div></div>
+<script>
+/* ===== 圖示 ===== */
+const ic = (n, cls = 'i') => `<img class="${cls}" src="icons/${n}.png" alt="">`;
+const TASK_ICONS = ['feet', 'rope', 'shoe', 'dumbbell', 'bottle', 'nosoda', 'mat', 'moon', 'star', 'heart', 'target', 'hourglass'];
+
+/* ===== 角色：AI 圖層組合 ===== */
+let MAN = null;
+const IMG = {};
+function loadImg(f) {
+  if (!IMG[f]) IMG[f] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = f.startsWith('data:') ? f : 'art/' + f; });
+  return IMG[f];
+}
+const HAIR_STYLES = ['長捲髮', '鮑伯頭', '馬尾', '丸子頭', '雙馬尾', '短髮', '狼尾', '韓系短髮', '平頭'];
+const HAIR_COLORS = [['原色', ''], ['黑髮', '#2c2427'], ['亞麻', '#b2825a'], ['金髮', '#e0b04e'], ['酒紅', '#94303f'], ['蜜桃粉', '#e58fa8'], ['薰衣紫', '#8a66c4'], ['海軍藍', '#3c66ad'], ['銀灰', '#b9b9c6']];
+const EYE_STYLES = ['圓眼', '閃亮', '溫柔', '貓眼', '笑眼', '眼線'];
+const EYE_COLORS = [['原色', ''], ['黑', '#2a2a33'], ['天藍', '#3e8ad6'], ['翠綠', '#3a9a62'], ['紫', '#8e52c8'], ['紅', '#d2463f'], ['金', '#d9a52c'], ['灰', '#7d8a99']];
+const BROW_STYLES = ['自然', '粗眉', '細眉', '上揚', '八字'];
+const MOUTH_STYLES = ['微笑', '開心', '小嘴', '貓嘴', '露齒', '嘟嘴'];
+const DEFAULT_LOOK = { hair: '長捲髮', hairColor: '', eyes: '圓眼', eyeColor: '', brows: '自然', mouth: '微笑' };
+
+function hex2rgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+const RC = {};
+async function recolor(f, hex, mode) {
+  const key = f + hex + mode;
+  if (RC[key]) return RC[key];
+  const img = await loadImg(f);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const [tr, tg, tb] = hex2rgb(hex);
+  const base = mode === 'eye' ? 0.30 : MAN.hairLum;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    if (mode === 'eye') {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = (mx - mn) / (mx || 1);
+      if (!(sat > 0.22 && r >= b && L > 0.1 && L < 0.8)) continue;
+    }
+    const f2 = L / base;
+    let nr, ng, nb;
+    if (f2 <= 1) { nr = tr * f2; ng = tg * f2; nb = tb * f2; }
+    else { const k = Math.min(1, (f2 - 1) * 0.7); nr = tr + (255 - tr) * k; ng = tg + (255 - tg) * k; nb = tb + (255 - tb) * k; }
+    p[i] = nr; p[i + 1] = ng; p[i + 2] = nb;
+  }
+  x.putImageData(d, 0, 0);
+  return (RC[key] = c);
+}
+/* 衣服換色：只換「衣服的主色」——跟原本角色圖一樣的地方（手、腳、白球鞋）不動，
+   衣服上的其他顏色（領帶、數字、花紋）也不動 */
+const CLOTH_COLORS = [['原色', ''], ['白', '#f2efe9'], ['黑', '#2e2b30'], ['灰', '#9a9aa2'], ['紅', '#d8434b'], ['粉紅', '#f29bb6'], ['橘', '#f08a3c'], ['黃', '#f2c94c'], ['綠', '#4caf6a'], ['薄荷', '#7fd6c2'], ['天藍', '#6cb4ee'], ['海軍藍', '#2f4a86'], ['紫', '#9a6fd0'], ['咖啡', '#8a5a3c'], ['米色', '#e3d2b4']];
+const CRC = {};
+function rgb2hsl(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, mx ? d / mx : 0, (0.299 * r + 0.587 * g + 0.114 * b) / 255];
+}
+// 上衣：衣服邊緣如果露出一點點底下的白T恤（袖口、側邊），用衣服邊緣的顏色往外補滿
+// （無袖的背心本來就該露出裡面的白T，不補）
+const PAD = 10, TOPPAD = {}, SLEEVELESS = ['tank', 'jersey', 'varsity'];
+async function topPadded(sp, st) {
+  if (TOPPAD[sp.f]) return TOPPAD[sp.f];
+  const img = await loadImg(sp.f), fig = await loadImg(st.fig['鮑伯頭'] || Object.values(st.fig)[0]);
+  const w = img.width + PAD * 2, h = img.height + PAD * 2;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, PAD, PAD);
+  if (SLEEVELESS.some(k => sp.f.startsWith('top_' + k + '_'))) return (TOPPAD[sp.f] = c);
+  const f = document.createElement('canvas'); f.width = w; f.height = h;
+  const fx = f.getContext('2d', { willReadFrequently: true }); fx.drawImage(fig, -(sp.x - PAD), -(sp.y - PAD));
+  const d = x.getImageData(0, 0, w, h), p = d.data, q = fx.getImageData(0, 0, w, h).data;
+  const wt = new Uint8Array(w * h);
+  for (let j = 0, i = 0; j < w * h; j++, i += 4) {
+    const gy = sp.y - PAD + Math.floor(j / w);
+    if (gy > st.cut + 4 || q[i + 3] < 128) continue;
+    const mx = Math.max(q[i], q[i + 1], q[i + 2]), sat = (mx - Math.min(q[i], q[i + 1], q[i + 2])) / (mx || 1);
+    if (sat < 0.12 && (q[i] + q[i + 1] + q[i + 2]) / 3 > 185) wt[j] = 1;
+  }
+  for (let it = 0; it < PAD; it++) {
+    const add = [];
+    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+      const j = y * w + xx;
+      if (!wt[j] || p[j * 4 + 3] > 100) continue;
+      for (const nb of [j - 1, j + 1, j - w, j + w]) if (p[nb * 4 + 3] > 200) { add.push([j, nb]); break; }
+    }
+    if (!add.length) break;
+    for (const [j, nb] of add) { p[j * 4] = p[nb * 4]; p[j * 4 + 1] = p[nb * 4 + 1]; p[j * 4 + 2] = p[nb * 4 + 2]; p[j * 4 + 3] = 255; }
+  }
+  x.putImageData(d, 0, 0);
+  return (TOPPAD[sp.f] = c);
+}
+async function clothRecolor(sp, st, hex, slot) {
+  const key = sp.f + hex;
+  if (CRC[key]) return CRC[key];
+  const off = slot === 'top' ? PAD : 0;
+  const img = slot === 'top' ? await topPadded(sp, st) : await loadImg(sp.f), fig = await loadImg(st.fig['鮑伯頭'] || Object.values(st.fig)[0]);
+  const w = img.width, h = img.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const f = document.createElement('canvas'); f.width = w; f.height = h;
+  const fx = f.getContext('2d', { willReadFrequently: true }); fx.drawImage(fig, -(sp.x - off), -(sp.y - off));
+  const d = x.getImageData(0, 0, w, h), p = d.data, q = fx.getImageData(0, 0, w, h).data;
+  // 1) 找出「衣服」的像素：跟原本角色圖一樣的皮膚、白球鞋不算（上衣蓋住的白T恤要算）
+  const n = w * h, cloth = new Uint8Array(n), C1 = new Float32Array(n), C2 = new Float32Array(n), Lu = new Float32Array(n);
+  const B = 16, bins = new Map();
+  for (let i = 0, j = 0; j < n; i += 4, j++) {
+    if (p[i + 3] < 128) continue;
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const diff = Math.abs(r - q[i]) + Math.abs(g - q[i + 1]) + Math.abs(b - q[i + 2]);
+    if (q[i + 3] > 128 && diff < 20) {
+      const qm = Math.max(q[i], q[i + 1], q[i + 2]), qs = (qm - Math.min(q[i], q[i + 1], q[i + 2])) / (qm || 1);
+      const figWhite = qs < 0.1 && (q[i] + q[i + 1] + q[i + 2]) / 3 > 190;
+      if (!(slot === 'top' && figWhite)) continue;
+    }
+    // 顏色座標：c1 偏紅/綠、c2 偏黃/藍（黑白灰都在 0 附近）
+    // 除以亮度：同一個顏色的亮部、暗部會落在差不多的位置
+    const c1 = r - g, c2 = (r + g) / 2 - b, L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    C1[j] = c1; C2[j] = c2; Lu[j] = L; cloth[j] = 1;
+    if (L < 0.1) continue;
+    const k = Math.round(c1 / B) + ',' + Math.round(c2 / B);
+    bins.set(k, (bins.get(k) || 0) + 1);
+  }
+  // 2) 主色：出現最多的顏色
+  let best = '0,0', bv = -1; bins.forEach((v, k) => { if (v > bv) { bv = v; best = k; } });
+  const [m1, m2] = best.split(',').map(v => +v * B);
+  const isAchro = Math.hypot(m1, m2) < 26;
+  const pick = [];
+  for (let j = 0; j < n; j++) {
+    if (!cloth[j]) continue;
+    const dist = Math.hypot(C1[j] - m1, C2[j] - m2);
+    // 越暗的像素顏色越不明顯，允許的差距放寬一點
+    const mag = Math.hypot(C1[j], C2[j]);
+    if (isAchro ? (mag < 28 + (1 - Lu[j]) * 6) : (dist < 34 + (1 - Lu[j]) * 10 || (Lu[j] < 0.14 && dist < 60))) pick.push(j);
+  }
+  const ls = pick.map(j => Lu[j]).sort((a, b) => a - b), base = ls[Math.floor(ls.length / 2)] || 0.5;
+  const [tr, tg, tb] = hex2rgb(hex);
+  for (const j of pick) {
+    const L = Lu[j];
+    // 黑白灰的衣服：跟主色亮度差很多的（例如白襯衫上的黑領帶）不換
+    if (isAchro && Math.abs(L - base) > 0.38 && !(L < 0.12 && base < 0.25)) continue;
+    const f2 = L / Math.max(base, 0.05), i = j * 4;
+    let nr, ng, nb;
+    if (f2 <= 1) { nr = tr * f2; ng = tg * f2; nb = tb * f2; }
+    else { const k = Math.min(1, (f2 - 1) * 0.7); nr = tr + (255 - tr) * k; ng = tg + (255 - tg) * k; nb = tb + (255 - tb) * k; }
+    p[i] = nr; p[i + 1] = ng; p[i + 2] = nb;
+  }
+  x.putImageData(d, 0, 0);
+  return (CRC[key] = c);
+}
+const putCloth = async (put, sp, st, hex, slot) => {
+  if (!sp) return;
+  if (slot === 'top') {   // 上衣用「補過邊」的版本，位置往左上挪 PAD
+    const src = hex ? await clothRecolor(sp, st, hex, slot) : await topPadded(sp, st);
+    return put({ ...sp, x: sp.x - PAD, y: sp.y - PAD }, src);
+  }
+  await put(sp, hex ? await clothRecolor(sp, st, hex, slot) : null);
+};
+const WHITE_PART_SHOES = ['hightop', 'pink', 'redcanvas', 'snow'];
+const FACE_OFF = {};   // 某髮型臉偏掉時可在這裡微調（丸子頭已重畫，不需要）
+const CC = new Map();
+async function composeChar(cfg) {
+  const key = JSON.stringify(cfg);
+  if (CC.has(key)) return CC.get(key);
+  const st = MAN.stages[cfg.stage];
+  const c = document.createElement('canvas'); c.width = st.w; c.height = st.h;
+  const x = c.getContext('2d');
+  const put = async (sp, src) => { if (!sp) return; const im = src || await loadImg(sp.f); x.drawImage(im, sp.x, sp.y); };
+  const fig = await loadImg(st.fig[cfg.hair]);
+  // 走路：第 2 張、第 3 張是兩種跨步（不同腳在前），只換腰以下
+  const fr = (cfg.frame === 2 || cfg.frame === 3) && st['lower' + cfg.frame] ? cfg.frame : 0;
+  const bottoms = fr ? st['bottom' + fr] : st.bottom;
+  // 上半身多畫一點點到腰下，補住手和臀部邊緣的縫
+  const upper = () => {
+    x.drawImage(fig, 0, 0, st.w, st.cut, 0, 0, st.w, st.cut);
+    // 只在臀部兩側（手的位置）往下多補一點，中間的腿不補，避免多出一隻腳
+    const b = 45, L = st.hipL || 0, R = st.hipR || st.w;
+    x.drawImage(fig, 0, st.cut, L, b, 0, st.cut, L, b);
+    x.drawImage(fig, R, st.cut, st.w - R, b, R, st.cut, st.w - R, b);
+  };
+  if (cfg.bottom && bottoms[cfg.bottom]) { upper(); await putCloth(put, bottoms[cfg.bottom], st, cfg.bottomColor, 'bottom'); }
+  else if (fr) { upper(); await put(st['lower' + fr]); }
+  else x.drawImage(fig, 0, 0);
+  if (cfg.shoes) {
+    // 先把原本的白球鞋擦掉，避免從新鞋子旁邊露出白色
+    const sk = st['sneak' + (fr || 1)];
+    // 有白色鞋頭、鞋底的鞋子不擦：那些白色部分就是原本白球鞋露出來的
+    if (sk && !WHITE_PART_SHOES.includes(cfg.shoes)) { x.globalCompositeOperation = 'destination-out'; await put(sk); x.globalCompositeOperation = 'source-over'; }
+    const ssp = (fr ? st['shoes' + fr] : st.shoes)[cfg.shoes];
+    await putCloth(put, ssp, st, cfg.shoesColor, 'shoes');
+  }
+  if (cfg.top) await putCloth(put, st.top[cfg.top], st, cfg.topColor, 'top');
+  const hs = st.hair[cfg.hair];
+  if (hs) await put(hs, cfg.hairColor ? await recolor(hs.f, cfg.hairColor, 'hair') : null);
+  // 有些髮型的底圖臉比較小、位置偏一點 → 五官跟著挪（[左右, 上下, 縮放]，依 4 種體型）
+  const fo = (FACE_OFF[cfg.hair] || [])[cfg.stage];
+  x.save();
+  if (fo) { const [ex, ey] = st.eyeC ? [(st.eyeC[0][0] + st.eyeC[1][0]) / 2, (st.eyeC[0][1] + st.eyeC[1][1]) / 2] : [0, 0]; x.translate(ex + fo[0], ey + fo[1]); x.scale(fo[2], fo[2]); x.translate(-ex, -ey); }
+  const es = st.eyes[cfg.eyes] || st.eyes['圓眼'];
+  if (es) await put(es, cfg.eyeColor ? await recolor(es.f, cfg.eyeColor, 'eye') : null);
+  drawBrows(x, st, cfg.brows, cfg.hairColor);
+  if (cfg.mouth === '開心') await put(st.mouth['開心']);
+  else await drawMouth(x, st, cfg.mouth || '微笑');
+  if (cfg.acc === 'glass') await drawGlasses(x, st);
+  x.restore();
+  if (cfg.acc === 'catears') await drawCatEars(x, st);
+  else if (cfg.acc && cfg.acc !== 'glass') await put(st.acc[cfg.acc]);
+  CC.set(key, c);
+  if (CC.size > 80) CC.delete(CC.keys().next().value);
+  return c;
+}
+// 金框眼鏡：照眼睛位置用程式畫，乾淨不破圖
+/* 眉毛直接用畫的（依眼睛位置），兩邊一定都有、也一定對得上 */
+const BROW_SHAPE = {   // 粗細、弧度、外側高低（正數＝往上揚）
+  '自然': { t: 0.20, arch: 0.22, tilt: 0.05 },
+  '粗眉': { t: 0.34, arch: 0.12, tilt: 0.0 },
+  '細眉': { t: 0.10, arch: 0.30, tilt: 0.05 },
+  '上揚': { t: 0.20, arch: 0.15, tilt: 0.38 },
+  '八字': { t: 0.19, arch: 0.10, tilt: -0.32 },
+};
+/* 貓耳髮箍：直接畫，位置用原本貼圖的範圍 */
+async function drawCatEars(x, st) {
+  // 依「目前畫好的頭」找出頭頂輪廓，髮箍和耳朵貼著頭頂放（每種髮型、體型都對得上）
+  const a = st.acc.catears, im = await loadImg(a.f), BW = im.width;
+  const bx0 = Math.max(0, Math.round(a.x - BW * 0.1)), bw = Math.round(BW * 1.2), eyeY = Math.round(st.eyeC[0][1]);
+  const d = x.getImageData(bx0, 0, bw, eyeY).data, top = [];
+  for (let i = 0; i < bw; i++) { let y = 0; while (y < eyeY && d[(y * bw + i) * 4 + 3] < 128) y++; top.push(y); }
+  const mid = top.slice(Math.round(bw * 0.35), Math.round(bw * 0.65)).sort((p, q) => p - q);
+  const yTop = mid[Math.floor(mid.length / 2)];
+  const ry = Math.round(yTop + BW * 0.3), row = i => d[(Math.min(ry, eyeY - 1) * bw + i) * 4 + 3] > 128;
+  let L = 0, R = bw - 1; while (L < bw && !row(L)) L++; while (R > 0 && !row(R)) R--;
+  L += bx0; R += bx0; const w = R - L, lw = Math.max(3, w * 0.018);
+  const B = [[L + w * 0.07, yTop + w * 0.45], [L + w * 0.1, yTop + w * 0.05], [R - w * 0.1, yTop + w * 0.05], [R - w * 0.07, yTop + w * 0.45]];
+  const bez = t => { const u = 1 - t; return [0, 1].map(k => u * u * u * B[0][k] + 3 * u * u * t * B[1][k] + 3 * u * t * t * B[2][k] + t * t * t * B[3][k]); };
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  const ear = (t, side) => {
+    const p = bez(t), q = bez(t + 0.02), tx = q[0] - p[0], ty = q[1] - p[1], n = Math.hypot(tx, ty), ux = tx / n, uy = ty / n;
+    const nx = uy, ny = -ux;   // 朝外（上方）
+    const hb = w * 0.14, hl = Math.min(w * 0.26, p[1] - 4), tipx = p[0] + nx * hl + side * w * 0.05, tipy = p[1] + ny * hl;
+    const b1 = [p[0] - ux * hb, p[1] - uy * hb], b2 = [p[0] + ux * hb, p[1] + uy * hb];
+    x.beginPath(); x.moveTo(...b1); x.quadraticCurveTo((b1[0] + tipx) / 2 - side * w * 0.03, (b1[1] + tipy) / 2, tipx, tipy);
+    x.quadraticCurveTo((b2[0] + tipx) / 2 + side * w * 0.03, (b2[1] + tipy) / 2, ...b2); x.closePath();
+    x.fillStyle = '#f48fb1'; x.fill(); x.strokeStyle = '#5b3440'; x.lineWidth = lw; x.stroke();
+    const cx = (b1[0] + b2[0] + tipx) / 3, cy = (b1[1] + b2[1] + tipy) / 3, s = 0.55, f = (X, Y) => [cx + (X - cx) * s, cy + (Y - cy) * s + w * 0.02];
+    x.beginPath(); x.moveTo(...f(...b1)); x.lineTo(...f(tipx, tipy)); x.lineTo(...f(...b2)); x.closePath();
+    x.fillStyle = '#ffd6e2'; x.fill();
+  };
+  ear(0.2, -1); ear(0.78, 1);
+  // 髮箍本體
+  x.beginPath(); x.moveTo(...B[0]); x.bezierCurveTo(...B[1], ...B[2], ...B[3]);
+  x.lineWidth = w * 0.075; x.strokeStyle = '#5b3440'; x.stroke();
+  x.lineWidth = w * 0.075 - lw * 2; x.strokeStyle = '#f48fb1'; x.stroke();
+  x.restore();
+}
+/* 嘴巴：「開心」用原圖，其他直接畫，位置以「開心」嘴巴為準 */
+async function drawMouth(x, st, style) {
+  const ref = st.mouth['開心'], im = await loadImg(ref.f);
+  const u = im.width / 78;
+  const W = 78 * u;
+  const cx = ref.x + 39 * u + 2 * u, cy = ref.y + 8 * u;   // 嘴巴中心（嘴角那條線的高度）
+  const line = '#8a3b2e', red = '#b2433c', pink = '#f08a8f';
+  x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = line;
+  if (style === '微笑') {
+    x.lineWidth = 3.2 * u; x.beginPath(); x.moveTo(cx - 15 * u, cy - 2 * u); x.quadraticCurveTo(cx, cy + 10 * u, cx + 15 * u, cy - 2 * u); x.stroke();
+  } else if (style === '小嘴') {
+    x.beginPath(); x.ellipse(cx, cy + 4 * u, 9 * u, 9 * u, 0, 0, Math.PI * 2); x.fillStyle = red; x.fill();
+    x.beginPath(); x.ellipse(cx, cy + 8 * u, 6 * u, 4 * u, 0, 0, Math.PI * 2); x.fillStyle = pink; x.fill();
+    x.lineWidth = 2.6 * u; x.beginPath(); x.ellipse(cx, cy + 4 * u, 9 * u, 9 * u, 0, 0, Math.PI * 2); x.stroke();
+  } else if (style === '貓嘴') {
+    x.lineWidth = 3 * u; x.beginPath();
+    x.moveTo(cx - 16 * u, cy - 3 * u); x.quadraticCurveTo(cx - 8 * u, cy + 9 * u, cx, cy);
+    x.quadraticCurveTo(cx + 8 * u, cy + 9 * u, cx + 16 * u, cy - 3 * u); x.stroke();
+  } else if (style === '露齒') {
+    // 咧嘴笑：上排一條白白的牙齒、下面一點點舌頭，不畫牙縫
+    const w = 19 * u, h = 16 * u;
+    x.beginPath(); x.moveTo(cx - w, cy - 3 * u); x.quadraticCurveTo(cx, cy - 1 * u, cx + w, cy - 3 * u);
+    x.bezierCurveTo(cx + w * 0.9, cy + h, cx - w * 0.9, cy + h, cx - w, cy - 3 * u); x.closePath();
+    x.fillStyle = '#c4534d'; x.fill();
+    x.save(); x.clip();
+    x.fillStyle = pink; x.beginPath(); x.ellipse(cx, cy + h * 0.95, w * 0.55, h * 0.4, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, cy - 3 * u, w * 1.1, 6.5 * u, 0, 0, Math.PI * 2); x.fill();
+    x.restore();
+    x.lineWidth = 2.4 * u; x.stroke();
+  } else if (style === '嘟嘴') {
+    x.lineWidth = 3 * u; x.beginPath();
+    x.moveTo(cx - 4 * u, cy - 7 * u); x.quadraticCurveTo(cx + 7 * u, cy - 5 * u, cx + 1 * u, cy);
+    x.quadraticCurveTo(cx + 8 * u, cy + 5 * u, cx - 3 * u, cy + 8 * u); x.stroke();
+  }
+  x.restore();
+}
+function shade(hex, k) { const [r, g, b] = hex2rgb(hex); return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`; }
+function drawBrows(x, st, style, hairColor) {
+  if (!st.eyeC) return;
+  const sh = BROW_SHAPE[style] || BROW_SHAPE['自然'];
+  const [a, b] = st.eyeC, r = a[2] * 0.5;   // eyeC 第 3 個數字約是眼睛寬的 2 倍
+  const col = hairColor ? shade(hairColor, 0.6) : '#4a2c1e';
+  // a＝靠近畫面的眼睛（外側在左），b＝遠側的眼睛（外側在右，比較小）
+  [[a, -1, 1], [b, 1, 0.8]].forEach(([e, dir, k]) => {
+    const R = r * k, w = R * 1.45, cy = e[1] - r * 1.5, cx = e[0] + dir * R * 0.1;
+    const ix = cx - dir * w / 2, ox = cx + dir * w / 2;      // 內側（靠鼻樑）、外側
+    const iy = cy + r * 0.05, oy = cy - r * sh.tilt + r * 0.1;
+    const top = cy - r * sh.arch - r * 0.1, th = r * sh.t;
+    x.beginPath();
+    x.moveTo(ix, iy - th * 0.5);
+    x.quadraticCurveTo(cx, top - th * 0.5, ox, oy);              // 上緣，外側收尖
+    x.quadraticCurveTo(cx, top + th * 0.6, ix, iy + th * 0.5);   // 下緣
+    x.closePath();
+    // 淡淡的膚色外框：眉毛畫在深色瀏海上也看得到
+    x.lineJoin = 'round'; x.lineWidth = Math.max(2.5, r * 0.12); x.strokeStyle = 'rgba(255,228,210,.85)'; x.stroke();
+    x.fillStyle = col; x.fill();
+  });
+}
+async function drawGlasses(x, st) {
+  const e = st.eyes['圓眼'], im = await loadImg(e.f);
+  const w = im.width, h = im.height;
+  let r = w * 0.17, cy = e.y + h * 0.55;
+  let L = { x: e.x + w * 0.24, rx: r, ry: r * 0.95 }, R = { x: e.x + w * 0.80, rx: r * 0.8, ry: r * 0.93 };
+  if (st.eyeC) {   // 用量好的眼睛中心
+    const [a, b] = st.eyeC; r = a[2] * 0.66; cy = (a[1] + b[1]) / 2 + 2;
+    L = { x: a[0] + 2, rx: r, ry: r * 0.95 }; R = { x: b[0] + 1, rx: r * 0.8, ry: r * 0.93 };
+  }
+  const lw = Math.max(2.5, r * 0.11);
+  x.save();
+  const ring = (c, color, width) => { x.beginPath(); x.ellipse(c.x, cy, c.rx, c.ry, 0, 0, Math.PI * 2); x.strokeStyle = color; x.lineWidth = width; x.stroke(); };
+  const lines = (color, width) => {
+    x.beginPath(); x.moveTo(L.x + L.rx * 0.98, cy - r * 0.15); x.quadraticCurveTo((L.x + R.x) / 2 + (L.rx - R.rx) / 2, cy - r * 0.42, R.x - R.rx * 0.98, cy - r * 0.15);
+    x.moveTo(L.x - L.rx, cy - r * 0.2); x.lineTo(L.x - L.rx - r * 0.95, cy - r * 0.42);
+    x.strokeStyle = color; x.lineWidth = width; x.lineCap = 'round'; x.stroke();
+  };
+  [L, R].forEach(c => { x.beginPath(); x.ellipse(c.x, cy, c.rx, c.ry, 0, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill(); });
+  lines('#5a3418', lw + 3); ring(L, '#5a3418', lw + 3); ring(R, '#5a3418', lw + 3);
+  lines('#d9a84a', lw); ring(L, '#d9a84a', lw); ring(R, '#d9a84a', lw);
+  x.globalAlpha = .7; x.beginPath(); x.ellipse(L.x, cy, L.rx, L.ry, 0, Math.PI * 1.1, Math.PI * 1.45); x.strokeStyle = '#fff3c4'; x.lineWidth = lw * 0.4; x.stroke();
+  x.restore();
+}
+async function drawInto(el, cfg, crop) {
+  if (!el) return;
+  const { slim, walk, ...cfg2 } = cfg;
+  const mk = src => {
+    const c = document.createElement('canvas');
+    if (crop) {
+      const [sx, sy, sw, sh] = crop;
+      c.width = sw; c.height = sh;
+      c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+    } else {
+      c.width = src.width; c.height = src.height;
+      c.getContext('2d').drawImage(src, 0, 0);
+      if (slim) c.style.transform = `scaleX(${slim})`;
+    }
+    return c;
+  };
+  let cs;
+  if (walk && !crop) {
+    const stand = await composeChar(cfg2), st = MAN.stages[cfg2.stage];
+    cs = st.leg ? [mk(legSwing(stand, st, 1)), mk(legSwing(stand, st, -1))]
+      : [mk(await composeChar({ ...cfg2, frame: 2 })), mk(await composeChar({ ...cfg2, frame: 3 }))];
+  } else cs = [mk(await composeChar(cfg2))];
+  el.innerHTML = '';
+  cs.forEach((c, i) => { c.className = 'f' + (i + 1); el.appendChild(c); });
+}
+/* 走路：用站姿圖把兩隻腳各自繞著大腿根部前後擺
+   dir=1：靠近畫面的腳往前、另一隻往後；dir=-1 相反。衣服鞋子會跟著一起動 */
+const LEG_SWING = 11;   // 擺動角度（度）
+const SPLIT_CACHE = new WeakMap();
+function splitLine(src, st) {
+  // 依這套衣服實際的樣子，逐列找兩腿中間的空隙（沒有空隙就沿用量好的位置）
+  if (SPLIT_CACHE.has(src)) return SPLIT_CACHE.get(src);
+  const W = src.width, H = src.height, L = st.leg;
+  const d = src.getContext('2d').getImageData(0, 0, W, H).data;
+  const baseX = y => { let p = L.pts[0][0]; for (const [px, py] of L.pts) if (py <= y) p = px; return p; };
+  const pts = [];
+  for (let y = L.py; y < H; y += 4) {
+    const bx = baseX(y); let best = null;
+    for (let x0 = Math.max(0, bx - 70); x0 < Math.min(W, bx + 70); x0++) {
+      if (d[(y * W + x0) * 4 + 3] > 40) continue;
+      let x1 = x0; while (x1 < W && d[(y * W + x1) * 4 + 3] <= 40) x1++;
+      // 空隙兩邊都要有東西（不是腳外面的空白）
+      if (x0 > 0 && x1 < W && x1 - x0 < 120) { const cx = (x0 + x1) / 2; if (!best || Math.abs(cx - bx) < Math.abs(best - bx)) best = cx; }
+      x0 = x1;
+    }
+    pts.push([best ?? (pts.length ? pts[pts.length - 1][0] : bx), y, best != null]);
+  }
+  pts.push([pts[pts.length - 1][0], H + 10, false]);
+  SPLIT_CACHE.set(src, pts); return pts;
+}
+function legSwing(src, st, dir) {
+  const W = src.width, H = src.height, L = st.leg;
+  // 轉軸：兩腿真正分開的地方（裙子、短褲下緣以下），太低就限制在腿長一半
+  const all = splitLine(src, st);
+  const gapY = (all.find(p => p[2]) || all[0])[1];
+  const py = Math.min(Math.max(gapY - 6, L.py), Math.round(L.py + (H - L.py) * 0.45));
+  const pts = all.filter(p => p[1] >= py), top = pts[0][0];
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  // 上半身（原地不動）
+  x.save(); x.beginPath(); x.rect(0, 0, W, py + 1); x.clip(); x.drawImage(src, 0, 0); x.restore();
+  const side = near => {   // 用分腿線切出一隻腳的範圍
+    const p = new Path2D(); p.moveTo(near ? 0 : W, py - 6);
+    pts.forEach(([px, y]) => p.lineTo(px, Math.max(y, py - 6)));
+    p.lineTo(near ? 0 : W, H + 10); p.closePath(); return p;
+  };
+  const legs = [
+    { near: true, cx: (st.hipL + top) / 2 },
+    { near: false, cx: (top + st.hipR) / 2 },
+  ];
+  const fwdNear = dir > 0;
+  // 往後的腳先畫（在後面），往前的腳後畫
+  const order = fwdNear ? [legs[1], legs[0]] : [legs[0], legs[1]];
+  order.forEach(g => {
+    const fwd = g.near === fwdNear;
+    // 原地踏步：前腳踩地、微微往前；後腳往後擺、腳跟抬起
+    const ang = (fwd ? -LEG_SWING * 0.25 : LEG_SWING) * Math.PI / 180;
+    const lift = fwd ? 0 : (H - py) * 0.07;
+    // 先切出這隻腳，再一條一條橫向位移：越往下移越多，從大腿開始慢慢彎，不會在膝蓋出現斷層
+    const leg = document.createElement('canvas'); leg.width = W; leg.height = H;
+    const lx = leg.getContext('2d'); lx.clip(side(g.near)); lx.drawImage(src, 0, 0);
+    const span = H - py, maxDx = -Math.sin(ang) * span;
+    for (let y = py - 6; y < H; y += 2) {
+      const s = Math.max(0, y - py) / span, e = s * s * (1.6 - 0.6 * s);   // 起點平順（斜率 0），越往下越彎
+      x.drawImage(leg, 0, y, W, 3, maxDx * e, y - lift * e, W, 3);
+    }
+  });
+  return c;
+}
+// 兩張走路圖輪流切換
+let walkBeat = 0;
+setInterval(() => {
+  walkBeat++;
+  // 每 2 拍換一隻腳（左腳前→右腳前），中間那拍身體上提
+  if (walkBeat % 2 === 0) document.querySelectorAll('.hero.walk,.pet.walk').forEach(e => e.classList.toggle('alt'));
+  document.querySelectorAll('.hero.walk').forEach(e => e.classList.toggle('up', walkBeat % 2 === 1));
+}, 140);
+
+/* ===== 商品 ===== */
+const ITEMS = [
+  { id: 'top_', slot: 'top', key: '', name: '白色T恤', price: 0 },
+  { id: 'top_pink', slot: 'top', key: 'pink', name: '粉紅T恤', price: 80 },
+  { id: 'top_yellow', slot: 'top', key: 'yellow', name: '星星T恤', price: 80 },
+  { id: 'top_tank', slot: 'top', key: 'tank', name: '薄荷背心', price: 100 },
+  { id: 'top_stripe', slot: 'top', key: 'stripe', name: '海軍條紋T', price: 120 },
+  { id: 'top_hoodie', slot: 'top', key: 'hoodie', name: '粉色帽T', price: 200 },
+  { id: 'top_shirt', slot: 'top', key: 'shirt', name: '襯衫領帶', price: 220 },
+  { id: 'top_blackhood', slot: 'top', key: 'blackhood', name: '黑色大帽T', price: 220 },
+  { id: 'top_denim', slot: 'top', key: 'denim', name: '牛仔外套', price: 260 },
+  { id: 'top_leather', slot: 'top', key: 'leather', name: '機車皮衣', price: 300 },
+  { id: 'top_jersey', slot: 'top', key: 'jersey', name: '籃球球衣', price: 160 },
+  { id: 'top_floral', slot: 'top', key: 'floral', name: '小碎花上衣', price: 180 },
+  { id: 'top_neon', slot: 'top', key: 'neon', name: '螢光運動T', price: 100 },
+  { id: 'top_polo', slot: 'top', key: 'polo', name: '海軍藍Polo衫', price: 140 },
+  { id: 'top_ruffle', slot: 'top', key: 'ruffle', name: '天藍荷葉邊上衣', price: 160 },
+  { id: 'top_cardigan', slot: 'top', key: 'cardigan', name: '米白針織外套', price: 200 },
+  { id: 'top_track', slot: 'top', key: 'track', name: '紅色運動外套', price: 220 },
+  { id: 'top_sweater', slot: 'top', key: 'sweater', name: '米色毛衣', price: 200 },
+  { id: 'top_flannel', slot: 'top', key: 'flannel', name: '格紋襯衫', price: 200 },
+  { id: 'top_sailor', slot: 'top', key: 'sailor', name: '水手服', price: 240 },
+  { id: 'top_varsity', slot: 'top', key: 'varsity', name: '棒球背心', price: 240 },
+  { id: 'bottom_', slot: 'bottom', key: '', name: '深藍短褲', price: 0 },
+  { id: 'bottom_jogger', slot: 'bottom', key: 'jogger', name: '灰色運動褲', price: 120 },
+  { id: 'bottom_skirt', slot: 'bottom', key: 'skirt', name: '紅格百褶裙', price: 150 },
+  { id: 'bottom_jeans', slot: 'bottom', key: 'jeans', name: '淺藍牛仔褲', price: 150 },
+  { id: 'bottom_cargo', slot: 'bottom', key: 'cargo', name: '黑色工裝褲', price: 200 },
+  { id: 'bottom_ripped', slot: 'bottom', key: 'ripped', name: '黑色破褲', price: 220 },
+  { id: 'bottom_dshorts', slot: 'bottom', key: 'dshorts', name: '牛仔短褲', price: 100 },
+  { id: 'bottom_tennis', slot: 'bottom', key: 'tennis', name: '白色網球裙', price: 140 },
+  { id: 'bottom_sweat', slot: 'bottom', key: 'sweat', name: '灰色棉短褲', price: 90 },
+  { id: 'bottom_plaid', slot: 'bottom', key: 'plaid', name: '學院格紋裙', price: 160 },
+  { id: 'bottom_wide', slot: 'bottom', key: 'wide', name: '卡其寬褲', price: 180 },
+  { id: 'bottom_denimskirt', slot: 'bottom', key: 'denimskirt', name: '牛仔短裙', price: 130 },
+  { id: 'bottom_camo', slot: 'bottom', key: 'camo', name: '迷彩短褲', price: 150 },
+  { id: 'bottom_yoga', slot: 'bottom', key: 'yoga', name: '黑色瑜珈褲', price: 170 },
+  { id: 'bottom_longskirt', slot: 'bottom', key: 'longskirt', name: '淡紫長裙', price: 190 },
+  { id: 'shoes_', slot: 'shoes', key: '', name: '白色球鞋', price: 0 },
+  { id: 'shoes_pink', slot: 'shoes', key: 'pink', name: '粉紅球鞋', price: 80 },
+  { id: 'shoes_boot', slot: 'shoes', key: 'boot', name: '棕色短靴', price: 140 },
+  { id: 'shoes_hightop', slot: 'shoes', key: 'hightop', name: '黑色帆布鞋', price: 140 },
+  { id: 'shoes_combat', slot: 'shoes', key: 'combat', name: '黑色軍靴', price: 200 },
+  { id: 'shoes_redcanvas', slot: 'shoes', key: 'redcanvas', name: '紅色帆布鞋', price: 110 },
+  { id: 'shoes_loafer', slot: 'shoes', key: 'loafer', name: '黑色樂福鞋', price: 160 },
+  { id: 'shoes_rain', slot: 'shoes', key: 'rain', name: '黃色雨靴', price: 150 },
+  { id: 'shoes_sandal', slot: 'shoes', key: 'sandal', name: '棕色涼鞋', price: 100 },
+  { id: 'shoes_running', slot: 'shoes', key: 'running', name: '橘色跑鞋', price: 150 },
+  { id: 'shoes_mary', slot: 'shoes', key: 'mary', name: '紅色瑪莉珍鞋', price: 170 },
+  { id: 'shoes_snow', slot: 'shoes', key: 'snow', name: '毛毛雪靴', price: 190 },
+  { id: 'acc_', slot: 'acc', key: '', name: '不戴', price: 0 },
+  { id: 'acc_band', slot: 'acc', key: 'band', name: '運動髮帶', price: 60 },
+  { id: 'acc_bow', slot: 'acc', key: 'bow', name: '紅色蝴蝶結', price: 60 },
+  { id: 'acc_glass', slot: 'acc', key: 'glass', name: '金框眼鏡', price: 90 },
+  { id: 'acc_sun', slot: 'acc', key: 'sun', name: '黑色墨鏡', price: 150 },
+  { id: 'acc_chain', slot: 'acc', key: 'chain', name: '銀色粗鍊', price: 180 },
+  { id: 'acc_phones', slot: 'acc', key: 'phones', name: '耳罩耳機', price: 200 },
+  { id: 'acc_flower', slot: 'acc', key: 'flower', name: '小花花圈', price: 90 },
+  { id: 'acc_scarf', slot: 'acc', key: 'scarf', name: '黃色圍巾', price: 100 },
+  { id: 'acc_beret', slot: 'acc', key: 'beret', name: '紅色貝雷帽', price: 120 },
+  { id: 'acc_catears', slot: 'acc', key: 'catears', name: '貓耳髮箍', price: 120 },
+];
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const SLOT_NAME = { top: '上衣', bottom: '下身', shoes: '鞋子', acc: '配件' };
+const PRESETS = [
+  { name: '走路', amount: 8000, unit: '步', icon: 'feet', kind: 'steps' },
+  { name: '跳繩', amount: 500, unit: '下', icon: 'rope' },
+  { name: '跑步', amount: 3, unit: '公里', icon: 'shoe' },
+  { name: '深蹲', amount: 30, unit: '下', icon: 'dumbbell' },
+  { name: '喝水', amount: 2000, unit: 'ml', icon: 'bottle' },
+  { name: '不喝含糖飲料', amount: 0, unit: '', icon: 'nosoda' },
+  { name: '伸展', amount: 10, unit: '分鐘', icon: 'mat' },
+  { name: '早睡', amount: 0, unit: '', icon: 'moon', kind: 'time', time: '23:00' },
+];
+const REWARD = { daily: { exp: 20, coin: 10 }, weekly: { exp: 35, coin: 15 }, weigh: { exp: 10, coin: 5 } };
+const expNeed = lv => 60 + lv * 20;
+
+/* ===== 存檔 ===== */
+const KEY = 'lightquest_v2';
+function newState() {
+  return {
+    v: 2, created: false, setupStep: 0,
+    profile: { name: '', age: '', height: '', weight: '', goal: '' },
+    look: { ...DEFAULT_LOOK },
+    outfit: { top: 'top_', bottom: 'bottom_', shoes: 'shoes_', acc: 'acc_' },
+    owned: ['top_', 'bottom_', 'shoes_', 'acc_'],
+    tasks: [], phase: null, phasesDone: 0, phaseStartLevel: 1,
+    level: 1, exp: 0, coins: 0, totalExp: 0, totalDone: 0, bestStreak: 0,
+    log: {}, weights: [], weeksShown: [], streakPaid: {}, dayOffset: 0, timeMode: 'auto',
+    petCycle: null, pets: [], activePet: -1,
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || newState(); } catch (e) { S = newState(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+
+const DAY = 86400000;
+function dkey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function nowDate() { const d = new Date(Date.now() + S.dayOffset * DAY); d.setHours(12, 0, 0, 0); return d; }
+function today() { return dkey(nowDate()); }
+function parseKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+function addDays(k, n) { return dkey(new Date(parseKey(k).getTime() + n * DAY)); }
+function diffDays(a, b) { return Math.round((parseKey(b) - parseKey(a)) / DAY); }
+function phaseDay() { return diffDays(S.phase.start, today()) + 1; }
+function dayLog(k) { return S.log[k] || (S.log[k] = { done: {}, steps: 0, exp: 0, coin: 0 }); }
+
+/* 體型：通過一個階段換下一個體型；階段內每升一級再瘦一點點 */
+function bodyStage() { return Math.min(S.phasesDone, 3); }
+function slimScale() { const lv = S.level - S.phaseStartLevel; return S.phasesDone >= 3 ? 1 : +(1 - Math.min(lv * 0.008, 0.04)).toFixed(3); }
+function charCfg(extra = {}) {
+  const o = S.outfit, L = S.look;
+  return { stage: bodyStage(), hair: L.hair, hairColor: L.hairColor, eyes: L.eyes, eyeColor: L.eyeColor, brows: L.brows, mouth: L.mouth,
+    top: ITEM[o.top].key, bottom: ITEM[o.bottom].key, shoes: ITEM[o.shoes].key, acc: ITEM[o.acc].key, ...withColors(extra) };
+}
+// 每件衣服各自記住玩家選的顏色（S.colors['top:pink'] = '#...'）
+function withColors(extra) {
+  const o = S.outfit, cs = S.colors || {}, r = { ...extra };
+  ['top', 'bottom', 'shoes'].forEach(sl => {
+    const k = sl in extra ? extra[sl] : ITEM[o[sl]].key;
+    const c = k && cs[sl + ':' + k];
+    if (c) r[sl + 'Color'] = c;
+  });
+  return r;
+}
+function setClothColor(slot, hex) {
+  const k = ITEM[S.outfit[slot]].key; if (!k) return;
+  S.colors = S.colors || {};
+  if (hex) S.colors[slot + ':' + k] = hex; else delete S.colors[slot + ':' + k];
+  const sx = document.querySelector('.crow')?.scrollLeft || 0;
+  save(); renderMain();
+  const row = document.querySelector('.crow'); if (row) row.scrollLeft = sx;
+}
+
+/* 任務進度 */
+function weekIndex(k) { return Math.floor(diffDays(S.phase.start, k) / 7); }
+function weeklyCount(task, k) {
+  const w = weekIndex(k); let n = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(S.phase.start, w * 7 + i); if (S.log[d] && S.log[d].done[task.id]) n++; }
+  return n;
+}
+const dailyTasks = () => S.tasks.filter(t => t.freq === 'daily');
+const weeklyTasks = () => S.tasks.filter(t => t.freq === 'weekly');
+function dayAllDone(k) {
+  const l = S.log[k]; if (!l) return false;
+  const d = dailyTasks();
+  if (!d.length) return Object.keys(l.done).length > 0;
+  return d.every(t => l.done[t.id]);
+}
+function streak() {
+  let k = today(), n = 0;
+  if (!dayAllDone(k)) k = addDays(k, -1);
+  while (dayAllDone(k)) { n++; k = addDays(k, -1); }
+  return n;
+}
+const taskLabel = t => t.kind === 'time' ? `${t.time} 前睡覺` : t.amount ? `${t.name} ${Number(t.amount).toLocaleString()} ${t.unit}` : t.name;
+const freqLabel = t => t.freq === 'daily' ? '每天' : `每週 ${t.times} 次`;
+const taskIcon = t => TASK_ICONS.includes(t.icon) ? t.icon : 'star';
+const weighedToday = () => S.weights.some(w => w.date === today());
+const curWeight = () => S.weights.length ? S.weights[S.weights.length - 1].kg : S.profile.weight;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+const bmi = (w, h) => w / ((h / 100) ** 2);
+
+/* 白天 / 黃昏 / 夜晚：依手機時間 */
+function timeOfDay() {
+  if (S.timeMode && S.timeMode !== 'auto') return S.timeMode;
+  const n = new Date(), h = n.getHours() + n.getMinutes() / 60;
+  if (h >= 6 && h < 16.5) return 'day';
+  if (h >= 16.5 && h < 18.5) return 'dusk';
+  return 'night';
+}
+const BG = { day: 'bg_day.jpg', dusk: 'bg_dusk.jpg', night: 'bg_night.jpg' };
+
+/* ===== 畫面切換 ===== */
+const app = $('app');
+let tab = 'home', creatorTab = '髮型', shopSlot = 'top';
+function go() { if (!S.created) return renderSetup(); renderMain(); setTimeout(() => { if (!checkPet()) checkEvents(); }, 500); }
+
+/* ---------- 設定流程 ---------- */
+const SETUP = ['welcome', 'create', 'profile', 'goal', 'tasks', 'duration'];
+function setupShell(inner, opts = {}) {
+  const i = S.setupStep;
+  app.innerHTML = `<div class="screen"><div class="setup-bg"></div><div class="setup">
+    ${i > 0 ? `<div class="title-center"><span class="ribbon">${opts.title}</span>
+      <div class="steps">${SETUP.slice(1).map((_, j) => `<i class="${j < i ? 'on' : ''}"></i>`).join('')}</div></div>` : ''}
+    ${inner}</div></div>`;
+}
+function setStep(n) { S.setupStep = n; save(); renderSetup(); }
+function renderSetup() { ({ welcome: rWelcome, create: rCreate, profile: rProfile, goal: rGoal, tasks: rTasks, duration: rDuration })[SETUP[S.setupStep]](); }
+
+function rWelcome() {
+  setupShell(`
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center">
+    <div class="logo">輕盈冒險</div>
+    <div class="tagline">每天完成一個小任務，<br>陪她一起變輕盈！</div>
+    <div class="mini-hero" style="height:340px"><div class="hero walk" id="wHero" style="height:100%"></div></div>
+  </div>
+  <button class="btn block" onclick="setStep(1)">${ic('sparkle')} 開始冒險</button>
+  <button class="btn block gray" style="margin-top:8px" onclick="openRestore()">${ic('scroll')} 我有備份碼（換手機）</button>`);
+  drawInto($('wHero'), { ...charCfg(), walk: true });
+}
+
+/* 捏臉 */
+const HEAD_CROP = st => [0, 0, st.w, Math.round(st.h * 0.46)];
+const FACE_CROP = s => { const st = MAN.stages[s], e = st.eyes['圓眼']; return [e.x - 50, e.y - 70, 300, 260]; };
+function rCreate() {
+  const L = S.look, stg = bodyStage(), st = MAN.stages[stg];
+  const tabs = ['髮型', '髮色', '眼睛', '瞳色', '眉毛', '嘴巴'];
+  let opts = '', jobs = [];
+  const shapeOpt = (key, v, crop) => { const id = `o_${key}_${v}`; jobs.push([id, { [key]: v }, crop]); return `<button class="opt ${L[key] === v ? 'on' : ''}" onclick="setLook('${key}','${v}')"><div id="${id}"></div><span>${v}</span></button>`; };
+  const colorOpt = (key, [n, v]) => `<button class="opt ${L[key] === v ? 'on' : ''}" onclick="setLook('${key}','${v}')"><div><div class="sw" style="background:${v || (key === 'hairColor' ? '#6B4128' : '#6a3f22')}"></div></div><span>${n}</span></button>`;
+  if (creatorTab === '髮型') opts = HAIR_STYLES.map(v => shapeOpt('hair', v, HEAD_CROP(st))).join('');
+  if (creatorTab === '髮色') opts = HAIR_COLORS.map(c => colorOpt('hairColor', c)).join('');
+  if (creatorTab === '眼睛') opts = EYE_STYLES.map(v => shapeOpt('eyes', v, FACE_CROP(stg))).join('');
+  if (creatorTab === '瞳色') opts = EYE_COLORS.map(c => colorOpt('eyeColor', c)).join('');
+  if (creatorTab === '眉毛') opts = BROW_STYLES.map(v => shapeOpt('brows', v, FACE_CROP(stg))).join('');
+  if (creatorTab === '嘴巴') opts = MOUTH_STYLES.map(v => shapeOpt('mouth', v, FACE_CROP(stg))).join('');
+  setupShell(`
+  <div class="creator" style="flex:1;min-height:0;display:flex;flex-direction:column">
+    <div class="preview"><div id="cHero" style="height:100%"></div><button class="btn small dice" onclick="randomLook()">${ic('sparkle')} 隨機</button></div>
+    <div class="panel card" style="margin-top:8px;display:flex;flex-direction:column;padding:12px">
+      <div class="tabs">${tabs.map(t => `<button class="tab ${t === creatorTab ? 'on' : ''}" onclick="creatorTab='${t}';rCreate()">${t}</button>`).join('')}</div>
+      <div style="overflow:auto;flex:1"><div class="opts">${opts}</div></div>
+    </div>
+  </div>
+  <div class="foot">${S.created ? `<button class="btn green" onclick="tab='closet';renderMain()">${ic('check')} 完成</button>` : `<button class="btn gray" onclick="setStep(0)">返回</button><button class="btn" onclick="setStep(2)">下一步</button>`}</div>`, { title: '捏 臉' });
+  drawInto($('cHero'), charCfg());
+  jobs.forEach(([id, ex, crop]) => drawInto($(id), charCfg(ex), crop));
+}
+function setLook(k, v) { S.look[k] = v; save(); rCreate(); }
+function randomLook() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  S.look = { hair: pick(HAIR_STYLES), hairColor: pick(HAIR_COLORS)[1], eyes: pick(EYE_STYLES), eyeColor: pick(EYE_COLORS)[1], brows: pick(BROW_STYLES), mouth: pick(MOUTH_STYLES) };
+  save(); rCreate();
+}
+
+/* 基本資料 */
+function rProfile() {
+  const p = S.profile;
+  setupShell(`
+  <div class="panel card">
+    <h2>${ic('avatar', 'i big')} 基本資料</h2>
+    <div class="field"><label>名字</label><input id="pName" maxlength="10" value="${esc(p.name)}" placeholder="冒險者的名字"></div>
+    <div class="row">
+      <div class="field"><label>年齡</label><input id="pAge" type="number" inputmode="numeric" value="${p.age}" placeholder="歲"></div>
+      <div class="field"><label>身高 (公分)</label><input id="pH" type="number" inputmode="decimal" value="${p.height}" placeholder="160"></div>
+    </div>
+    <div class="field"><label>目前體重 (公斤)</label><input id="pW" type="number" inputmode="decimal" value="${p.weight}" placeholder="65"></div>
+    <div id="pErr" class="warn"></div>
+  </div>
+  <div class="foot"><button class="btn gray" onclick="setStep(1)">返回</button><button class="btn" onclick="saveProfile()">下一步</button></div>`, { title: '基本資料' });
+}
+function saveProfile() {
+  const name = $('pName').value.trim(), age = +$('pAge').value, h = +$('pH').value, w = +$('pW').value;
+  if (!name) return $('pErr').textContent = '請輸入名字';
+  if (!(age >= 6 && age <= 100)) return $('pErr').textContent = '請輸入正確的年齡';
+  if (!(h >= 100 && h <= 230)) return $('pErr').textContent = '請輸入正確的身高（公分）';
+  if (!(w >= 25 && w <= 250)) return $('pErr').textContent = '請輸入正確的體重（公斤）';
+  Object.assign(S.profile, { name, age, height: h, weight: w });
+  setStep(3);
+}
+
+/* 目標 */
+function rGoal() {
+  const p = S.profile, b = bmi(p.weight, p.height);
+  const lo = (18.5 * (p.height / 100) ** 2).toFixed(1), hi = (24 * (p.height / 100) ** 2).toFixed(1);
+  const sug = Math.max(+lo, Math.round((p.weight - 2) * 10) / 10);
+  setupShell(`
+  <div class="panel card">
+    <h2>${ic('target', 'i big')} 目標體重</h2>
+    <div class="stat"><div><small>目前體重</small><b>${p.weight} kg</b></div><div><small>BMI</small><b>${b.toFixed(1)}</b></div></div>
+    <p class="hint">你的身高健康體重大約是 <b>${lo} ～ ${hi} kg</b>。<br>建議每週減 0.5～1 公斤，慢慢來比較不會復胖。</p>
+    <div class="field"><label>想達成的目標體重 (公斤)</label><input id="gW" type="number" inputmode="decimal" value="${p.goal || sug}" oninput="goalHint()"></div>
+    <div id="gHint" class="hint"></div>
+  </div>
+  <div class="foot"><button class="btn gray" onclick="setStep(2)">返回</button><button class="btn" onclick="saveGoal()">下一步</button></div>`, { title: '設定目標' });
+  goalHint();
+}
+function goalHint() {
+  const g = +$('gW').value, p = S.profile, lo = 18.5 * (p.height / 100) ** 2;
+  let t;
+  if (g >= p.weight) t = '<span class="warn">目標要比現在輕喔！</span>';
+  else if (g < lo) t = '<span class="warn">這個目標低於健康範圍，建議設高一點。</span>';
+  else t = `要減 <b>${(p.weight - g).toFixed(1)} kg</b>，大約需要 ${Math.ceil((p.weight - g) / 0.75)} 週。加油！`;
+  $('gHint').innerHTML = t;
+}
+function saveGoal() { const g = +$('gW').value; if (!(g > 20 && g < S.profile.weight)) return goalHint(); S.profile.goal = g; setStep(4); }
+
+/* 任務設定 */
+let draft = null;
+function presetChips() { return PRESETS.map((p, i) => `<button class="chip" onclick="openTaskForm(${i})">${ic(p.icon)} ${p.name}</button>`).join('') + `<button class="chip" onclick="openTaskForm(-1)">${ic('pencil')} 自己寫</button>`; }
+function rTasks() {
+  setupShell(`
+  <div class="panel card">
+    <h2>${ic('scroll', 'i big')} 每日任務</h2>
+    <p class="hint" style="margin-top:-4px">一個項目就是一個任務。點下面的範例快速加入，或自己新增。<br>（「每天量體重」會自動加入，不用另外設定）</p>
+    <div class="preset">${presetChips()}</div>
+    <div class="tlist">${S.tasks.length ? S.tasks.map(taskRow).join('') : '<p class="hint" style="text-align:center">還沒有任務，先加一個吧！</p>'}</div>
+  </div>
+  <div class="foot"><button class="btn gray" onclick="setStep(3)">返回</button><button class="btn" ${S.tasks.length ? '' : 'disabled'} onclick="setStep(5)">下一步</button></div>`, { title: '設定任務' });
+}
+function taskRow(t) {
+  return `<div class="titem">${ic(taskIcon(t))}<div class="tx"><b>${esc(taskLabel(t))}</b><small>${freqLabel(t)}${t.kind === 'steps' ? '・輸入步數自動完成' : ''}</small></div><button class="del" onclick="delTask('${t.id}')">✕</button></div>`;
+}
+function delTask(id) { S.tasks = S.tasks.filter(t => t.id !== id); save(); S.created ? openTaskManager() : rTasks(); }
+function openTaskForm(i) {
+  const p = i >= 0 ? PRESETS[i] : { name: '', amount: '', unit: '', icon: 'star' };
+  draft = { ...p, freq: 'daily', times: 3 };
+  showModal(`
+    <h2>${ic(draft.icon, 'i big')} 新增任務</h2>
+    <div class="field"><label>任務名稱</label><input id="tName" value="${esc(draft.name)}" placeholder="例如：跳繩"></div>
+    ${draft.kind === 'time' ? `<div class="field"><label>幾點前要睡覺？</label><input id="tTime" type="time" value="${draft.time}"></div>` : `<div class="row">
+      <div class="field"><label>數量（可不填）</label><input id="tAmt" type="number" inputmode="decimal" value="${draft.amount || ''}"></div>
+      <div class="field"><label>單位</label><input id="tUnit" value="${esc(draft.unit)}" placeholder="下 / 公里"></div>
+    </div>`}
+    ${i < 0 ? `<div class="field"><label>圖示</label><div class="iconpick">${TASK_ICONS.map(n => `<button id="ip_${n}" class="${n === draft.icon ? 'on' : ''}" onclick="pickIcon('${n}')">${ic(n)}</button>`).join('')}</div></div>` : ''}
+    <div class="field"><label>多久做一次</label>
+      <div class="seg"><button id="fD" class="on" onclick="setFreq('daily')">每天</button><button id="fW" onclick="setFreq('weekly')">每週幾次</button></div></div>
+    <div class="field" id="timesBox" style="display:none"><label>每週要做幾次</label>
+      <select id="tTimes">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:6px"><button class="btn gray" onclick="${S.created ? 'openTaskManager()' : 'closeModal()'}">取消</button><button class="btn green" onclick="addTask()">加入</button></div>`);
+}
+function pickIcon(n) { draft.icon = n; document.querySelectorAll('.iconpick button').forEach(b => b.classList.toggle('on', b.id === 'ip_' + n)); }
+function setFreq(f) { draft.freq = f; $('fD').classList.toggle('on', f === 'daily'); $('fW').classList.toggle('on', f === 'weekly'); $('timesBox').style.display = f === 'weekly' ? '' : 'none'; }
+function addTask() {
+  const name = $('tName').value.trim(); if (!name) return $('tName').focus();
+  const isTime = draft.kind === 'time';
+  const t = { id: 't' + Date.now().toString(36), name, amount: isTime ? 0 : +$('tAmt').value || 0, unit: isTime ? '' : $('tUnit').value.trim(), icon: draft.icon, kind: draft.kind || 'normal', freq: draft.freq, times: draft.freq === 'weekly' ? +$('tTimes').value : 7 };
+  if (isTime) t.time = $('tTime').value || '23:00';
+  if (t.kind === 'steps' && !t.amount) t.kind = 'normal';
+  S.tasks.push(t); save(); closeModal();
+  S.created ? openTaskManager() : rTasks();
+}
+
+/* 持續天數 */
+let pickDur = 14;
+function rDuration() {
+  const first = !S.created;
+  setupShell(`
+  <div class="panel card">
+    <h2>${ic('hourglass', 'i big')} 要持續多久？</h2>
+    <p class="hint">${first ? '第一次冒險固定是 <b>14 天（第一階段）</b>，完成後角色會明顯變瘦，並開放服裝商店！' : '選擇下一段冒險的天數。'}</p>
+    <div class="dur">${[14, 21, 30].map(d => `<button class="${pickDur === d ? 'on' : ''}" ${first && d !== 14 ? 'disabled' : ''} onclick="pickDur=${d};rDuration()">${d} 天 <small>${first && d !== 14 ? ic('lock') + ' 第一階段後開放' : d === 14 ? '兩週' : d === 21 ? '三週・養成習慣' : '一個月'}</small></button>`).join('')}</div>
+  </div>
+  <div class="foot"><button class="btn gray" onclick="setStep(4)">返回</button><button class="btn green" onclick="startGame()">${ic('sword')} 出發！</button></div>`, { title: '冒險天數' });
+}
+function startGame() {
+  S.created = true;
+  S.phase = { num: 1, len: 14, start: today() };
+  S.weights = [{ date: today(), kg: S.profile.weight }];
+  S.petCycle = newCycle('lose', S.profile.goal); S.pets = []; S.activePet = -1;
+  S.petCycle.gift = true;   // 第一顆蛋：一開始就送，之後照減重進度分 3 段孵化
+  S.phaseStartLevel = S.level;
+  save(); tab = 'home'; go();
+  setTimeout(() => toast('冒險開始！完成任務來獲得金幣和經驗值'), 600);
+}
+
+/* ===== 主畫面 ===== */
+function hudHtml() {
+  const need = expNeed(S.level), p = S.profile;
+  return `<div class="hud">
+    <div class="panel hudbar">
+      <div class="lv"><small>Lv</small><b id="lvNum">${S.level}</b></div>
+      <div class="hudmid"><div class="nm">${esc(p.name)}</div>
+        <div class="expbar"><i id="expFill" style="width:${S.exp / need * 100}%"></i><em id="expTxt">${S.exp} / ${need} EXP</em></div></div>
+      <div class="money"><span id="coinBox">${ic('coin')} <b id="coinNum">${S.coins}</b></span><span>${ic('fire')} ${streak()} 天</span></div>
+      <button class="gear" onclick="openSettings()">${ic('gear')}</button>
+    </div>
+    <div class="dayinfo">
+      <span class="pill">${ic('calendar')} 第 ${S.phase.num} 階段・${Math.min(phaseDay(), S.phase.len)} / ${S.phase.len} 天</span>
+      <span class="pill">${ic('target')} ${curWeight()} → ${p.goal} kg</span>
+    </div>
+  </div>`;
+}
+function renderMain() {
+  const tod = timeOfDay();
+  const navs = [['home', 'map', '冒險'], ['shop', 'bag', '商店'], ['closet', 'closet', '衣櫃'], ['record', 'book', '紀錄']];
+  app.innerHTML = `<div class="screen">
+    <div class="scene" id="scene">
+      <div class="scroller ${tab === 'home' ? '' : 'paused'}" id="scroller" style="background-image:url(${BG[tod]})"></div>
+      <div class="tint" style="background:${tod === 'night' ? 'linear-gradient(#0000 55%,#0b103088)' : 'none'}"></div>
+      ${tab === 'home' ? `<div class="hero-wrap" id="heroWrap" onclick="tapHero()"><div class="hero-shadow"></div><div class="hero walk" id="hero"></div></div>${petHtml()}
+        <div class="weigh-dock ${S.dockClosed ? 'closed' : ''} ${weighedToday() ? '' : 'todo'}" id="dock"><button class="dock-handle" onclick="toggleDock()" aria-label="收合量體重按鈕">${S.dockClosed ? '‹' : '›'}</button><button class="weigh-btn ${weighedToday() ? 'done' : 'todo'}" onclick="openWeight()">${ic('scale')}量體重</button></div>` : ''}
+    </div>
+    ${hudHtml()}
+    ${tab === 'home' ? homeBody() : `<div class="panel page">${tab === 'shop' ? shopBody() : tab === 'closet' ? closetBody() : recordBody()}</div>`}
+    <nav class="nav">${navs.map(([k, i, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';renderMain()">${ic(i)}${n}${k === 'shop' && !S.phasesDone ? ic('lock', 'lock') : ''}</button>`).join('')}</nav>
+  </div>`;
+  setupScroller();
+  updateCount();
+  enableDrag();
+  if (tab === 'home') drawInto($('hero'), { ...charCfg(), slim: slimScale(), walk: true }).then(() => { if (!weighedToday()) showWeighBubble(); });
+  if (tab === 'shop' || tab === 'closet') fillItemPreviews();
+  if (tab === 'closet') drawInto($('closetHero'), charCfg());
+}
+function toggleDock() {
+  S.dockClosed = !S.dockClosed; save();
+  const d = $('dock'); if (!d) return;
+  d.classList.toggle('closed', S.dockClosed);
+  d.querySelector('.dock-handle').textContent = S.dockClosed ? '‹' : '›';
+}
+function setupScroller() {
+  const sc = $('scroller'); if (!sc) return;
+  const img = new Image();
+  img.onload = () => { const h = sc.clientHeight || 400, tile = img.width * h / img.height; sc.style.setProperty('--tile', tile + 'px'); sc.style.setProperty('--dur', (tile / 40) + 's'); };
+  img.src = BG[timeOfDay()];
+}
+function homeBody() {
+  const k = today(), daily = dailyTasks(), weekly = weeklyTasks();
+  return `<div class="lower"><div class="panel questbox">
+    <div class="qhead"><b>${ic('scroll')} 今日任務 <small id="qCount" style="font-size:13px;color:#8a6a4a"></small></b>
+      <button class="btn small" onclick="openTaskManager()">${ic('pencil')} 編輯</button></div>
+    <div class="qscroll">
+      <div class="qsec">每日任務</div>
+      ${weighCard()}
+      ${daily.map(t => questCard(t, k)).join('')}
+      ${weekly.length ? `<div class="qsec">每週任務</div>${weekly.map(t => questCard(t, k)).join('')}` : ''}
+    </div>
+  </div></div>`;
+}
+function weighCard() {
+  const done = weighedToday(), rw = REWARD.weigh;
+  return `<div class="quest ${done ? 'done' : ''}" id="q_weigh"><div class="qi">${ic('scale')}</div>
+    <div class="tx"><b>記錄今天的體重</b><small>${done ? `今天 ${S.weights.find(w => w.date === today()).kg} kg` : '每天量一次'}</small> <span class="rw">+${rw.exp} EXP・+${rw.coin} ${ic('coin')}</span></div>
+    ${done ? '<div class="stamp">完成</div>' : `<button class="btn small green" onclick="openWeight()">記錄</button>`}</div>`;
+}
+function questCard(t, k) {
+  const l = dayLog(k), doneToday = !!l.done[t.id], rw = REWARD[t.freq];
+  let sub = freqLabel(t), extra = '', btn;
+  if (t.freq === 'weekly') {
+    const c = weeklyCount(t, k);
+    sub = `本週 ${c} / ${t.times} 次`;
+    extra = `<div class="prog"><i style="width:${Math.min(100, c / t.times * 100)}%"></i></div>`;
+    if (c >= t.times && !doneToday) return `<div class="quest done" id="q_${t.id}"><div class="qi">${ic(taskIcon(t))}</div><div class="tx"><b>${esc(taskLabel(t))}</b><small>${sub}・本週達成！</small>${extra}</div><div class="stamp">達成</div></div>`;
+  }
+  if (t.kind === 'steps') {
+    const s = l.steps || 0;
+    extra = `<div class="prog"><i style="width:${Math.min(100, s / t.amount * 100)}%"></i></div>`;
+    sub = `今天 ${s.toLocaleString()} / ${t.amount.toLocaleString()} 步`;
+  }
+  if (doneToday) btn = `<div class="stamp">完成</div>`;
+  else if (t.kind === 'steps') btn = `<button class="btn small green" onclick="inputSteps('${t.id}')">輸入步數</button>`;
+  else btn = `<button class="btn small green" onclick="completeTask('${t.id}')">完成</button>`;
+  return `<div class="quest ${doneToday ? 'done' : ''}" id="q_${t.id}"><div class="qi">${ic(taskIcon(t))}</div>
+    <div class="tx"><b>${esc(taskLabel(t))}</b><small>${sub}</small> <span class="rw">+${rw.exp} EXP・+${rw.coin} ${ic('coin')}</span>${extra}</div>${btn}</div>`;
+}
+function updateCount() {
+  const qc = $('qCount'); if (!qc) return;
+  const l = dayLog(today());
+  qc.textContent = (dailyTasks().filter(x => l.done[x.id]).length + (weighedToday() ? 1 : 0)) + '/' + (dailyTasks().length + 1);
+}
+
+/* 角色互動 */
+const CHEERS = ['今天也一起加油！', '一步一步來就好！', '你比昨天更棒了！', '流汗的樣子最閃亮！', '記得多喝水喔！', '休息也是冒險的一部分～'];
+function showBubble(html, cls = '', onclick = null) {
+  document.querySelectorAll('.bubble').forEach(b => b.remove());
+  const w = $('heroWrap'); if (!w) return null;
+  const b = document.createElement('div'); b.className = 'bubble ' + cls; b.innerHTML = html;
+  if (onclick) b.onclick = e => { e.stopPropagation(); onclick(); };
+  w.appendChild(b);
+  // 太高會被上方資訊列擋住 → 改放到頭的右側
+  const hud = document.querySelector('.hud');
+  if (hud) {
+    b.style.animation = 'none';   // 彈出動畫中尺寸還沒變大，量之前先關掉
+    const over = hud.getBoundingClientRect().bottom + 6 - b.getBoundingClientRect().top;
+    if (over > 0) b.style.top = `calc(9% + ${Math.ceil(over)}px)`;   // 還是太高就往下挪
+    b.style.animation = '';
+  }
+  return b;
+}
+/* 量完體重，角色依變化說話 */
+const TALK_DOWN = ['太厲害了！你的努力看得到喔！', '好棒！繼續保持這個節奏！', '你真的超棒的！', '辛苦有回報了，為你開心！'];
+const TALK_SAME = ['穩穩的也很好！再接再厲！', '維持住也是一種實力喔！', '持續下去，成果會出現的！', '保持節奏，我們一起加油！'];
+const TALK_UP = ['別擔心！體重本來就會浮動～', '喝水、吃飯都會影響，明天再看看！', '一兩天的變化不用在意喔！', '只是小波動，看長期趨勢就好！'];
+function weighTalk(kg) {
+  const prev = S.weights.filter(x => x.date < today()).slice(-1)[0];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  if (!prev) return '第一筆紀錄完成！<br>一起開始冒險吧！';
+  const d = Math.round((kg - prev.kg) * 10) / 10;
+  if (d <= -0.1) return `比上次輕了 ${-d} kg！<br>${pick(TALK_DOWN)}`;
+  if (d >= 0.1) return `比上次多 ${d} kg<br>${pick(TALK_UP)}`;
+  return `跟上次一樣～<br>${pick(TALK_SAME)}`;
+}
+function sayAfterWeigh(kg) {
+  if (tab !== 'home') return toast(weighTalk(kg).replace('<br>', ' '));
+  const b = showBubble(weighTalk(kg)); setTimeout(() => b && b.remove(), 4000);
+}
+function showWeighBubble() { showBubble(`${ic('scale')} 今天還沒量體重喔！<br>點我記錄`, 'weight', openWeight); }
+function tapHero() {
+  if (!weighedToday()) return openWeight();
+  const b = showBubble(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+  setTimeout(() => b && b.remove(), 2200);
+}
+function heroVictory() {
+  const h = $('hero'); if (!h) return;
+  h.classList.remove('walk', 'victory'); void h.offsetWidth; h.classList.add('victory');
+  sparkBurst($('scene'), 18, '50%', '55%');
+  setTimeout(() => { h.classList.remove('victory'); h.classList.add('walk'); }, 1300);
+}
+
+/* 完成任務 */
+function completeTask(id) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  const k = today(), l = dayLog(k);
+  if (l.done[id]) return;
+  if (t.freq === 'weekly' && weeklyCount(t, k) >= t.times) return;
+  const wasAll = dayAllDone(k);
+  l.done[id] = true;
+  const rw = REWARD[t.freq];
+  l.exp += rw.exp; l.coin += rw.coin; S.totalDone++;
+  const card = $('q_' + id), r = card ? card.getBoundingClientRect() : null;
+  if (card) { card.outerHTML = questCard(t, k); $('q_' + id).classList.add('justdone'); }
+  updateCount(); rewardFx(r, rw);
+  let bonus = null;
+  if (!wasAll && dayAllDone(k)) {
+    const s = streak(); S.bestStreak = Math.max(S.bestStreak, s);
+    if (!S.streakPaid[k]) { S.streakPaid[k] = true; if (s % 7 === 0) bonus = { exp: 50, coin: 60, s }; else if (s === 3) bonus = { exp: 20, coin: 30, s }; }
+  }
+  save();
+  setTimeout(() => gainCoins(rw.coin), 800);
+  setTimeout(() => gainExp(rw.exp, () => {
+    if (bonus) streakBonus(bonus);
+    else if (!wasAll && dayAllDone(k)) { toast('今天的每日任務全部完成！'); heroVictory(); }
+  }), 900);
+}
+function rewardFx(r, rw) {
+  if (!r) return;
+  const ar = app.getBoundingClientRect();
+  floatText(`+${rw.exp} EXP`, r.left - ar.left + 70, r.top - ar.top, '#bdf0ff');
+  floatText(`+${rw.coin}`, r.right - ar.left - 110, r.top - ar.top + 10, '#ffe27a');
+  flyCoins(r.right - ar.left - 60, r.top - ar.top + 20, 5);
+}
+function inputSteps(id) {
+  const l = dayLog(today());
+  showModal(`
+    <h2>${ic('feet', 'i big')} 今天走了幾步？</h2>
+    <p class="hint">打開 iPhone 的「健康」App，看今天的步數，填在這裡。<br>（之後做成正式 App 就會自動讀取）</p>
+    <div class="field"><label>步數</label><input id="stepIn" type="number" inputmode="numeric" value="${l.steps || ''}" placeholder="例如 8500"></div>
+    <div class="row"><button class="btn gray" onclick="closeModal()">取消</button><button class="btn green" onclick="saveSteps('${id}')">確定</button></div>`);
+  setTimeout(() => $('stepIn').focus(), 100);
+}
+function saveSteps(id) {
+  const t = S.tasks.find(x => x.id === id);
+  const n = Math.max(0, Math.round(+$('stepIn').value || 0));
+  dayLog(today()).steps = n; save(); closeModal(); renderMain();
+  if (n >= t.amount) setTimeout(() => completeTask(id), 80);
+  else toast(`還差 ${(t.amount - n).toLocaleString()} 步，加油！`);
+}
+function streakBonus(b) {
+  showModal(`<div style="text-align:center">
+    <span class="ribbon">連續 ${b.s} 天！</span>
+    <img class="bigicon" src="icons/fire.png">
+    <p style="font-weight:800">連續 ${b.s} 天完成每日任務，獲得額外獎勵！</p>
+    <div class="sumgrid"><div><small>經驗值</small><b>+${b.exp}</b></div><div><small>金幣</small><b>+${b.coin}</b></div></div>
+    <button class="btn block" onclick="closeModal();gainCoins(${b.coin});gainExp(${b.exp});heroVictory()">${ic('gift')} 領取</button></div>`);
+}
+
+/* ===== 體重：每天記錄 ===== */
+function openWeight() {
+  const todayW = S.weights.find(w => w.date === today());
+  showModal(`<h2>${ic('scale', 'i big')} 體重紀錄</h2>
+    <div class="field"><label>今天的體重（公斤）</label>
+      <div class="row"><input id="wIn" type="number" inputmode="decimal" step="0.1" value="${todayW ? todayW.kg : ''}" placeholder="${curWeight()}" style="flex:2">
+      <button class="btn green" style="flex:1" onclick="saveWeight()">${todayW ? '更新' : '記錄'}</button></div></div>
+    ${!todayW ? `<p class="hint" style="margin-top:-6px">每天第一次記錄可以拿 +${REWARD.weigh.exp} EXP、+${REWARD.weigh.coin} 金幣</p>` : ''}
+    ${weightSummary()}${weightChart()}
+    <div class="qsec">每日紀錄</div>${weightList()}
+    <button class="btn block gray" style="margin-top:12px" onclick="closeModal()">關閉</button>`);
+}
+function weightSummary() {
+  const ws = S.weights, p = S.profile;
+  const start = ws[0].kg, cur = curWeight(), lost = start - cur, total = start - p.goal;
+  const pct = Math.max(0, Math.min(1, lost / total));
+  return `<div style="font-weight:900;margin:4px 2px">${lost >= 0 ? '已減' : '增加'} ${Math.abs(lost).toFixed(1)} kg ／ 離目標還差 ${Math.max(0, cur - p.goal).toFixed(1)} kg</div>
+    <div class="expbar" style="height:18px"><i style="width:${pct * 100}%;background:linear-gradient(#b8f0b0,#5DBB63)"></i><em style="line-height:14px">${Math.round(pct * 100)}%</em></div>
+    ${S.petCycle && S.petCycle.stage < 4 ? `<button class="btn small block" style="margin-top:8px" onclick="openPetProgress()">${ic('gift')} ${nextPetText()}</button>` : ''}`;
+}
+function weightList() {
+  const ws = S.weights;
+  return `<div class="wlist">${ws.map((w, i) => {
+    const d = i ? +(w.kg - ws[i - 1].kg).toFixed(1) : 0;
+    return `<div><span>${w.date.slice(5).replace('-', '/')}${w.date === today() ? '（今天）' : ''}</span><b>${w.kg} kg</b><span class="${!i ? 'eq' : d < 0 ? 'dn' : d > 0 ? 'up' : 'eq'}">${i ? (d > 0 ? '+' : '') + d : '起始'}</span></div>`;
+  }).reverse().join('')}</div>`;
+}
+// 體重圖：可切換「一週／一個月／全部」；另外畫一條「7 天平均」，看得出真正的走向
+let chartRange = 'month';
+const CHART_RANGES = [['week', '一週', 7], ['month', '一個月', 30], ['all', '全部', 0]];
+// 每一筆紀錄往前 7 天內所有紀錄的平均
+const weekAvg = (ws, i) => { const a = ws.filter(w => w.date <= ws[i].date && diffDays(w.date, ws[i].date) < 7); return a.reduce((s, w) => s + w.kg, 0) / a.length; };
+function weightChart() {
+  const all = S.weights, g = +S.profile.goal;
+  if (all.length < 2) return '<p class="hint">記錄兩天以上，就會畫出體重變化圖。</p>';
+  const days = CHART_RANGES.find(r => r[0] === chartRange)[2];
+  const from = days ? addDays(today(), -(days - 1)) : all[0].date;
+  const idx = all.map((w, i) => i).filter(i => all[i].date >= from);
+  const seg = `<div class="seg" style="margin-top:8px">${CHART_RANGES.map(([k, n]) => `<button class="${chartRange === k ? 'on' : ''}" onclick="chartRange='${k}';renderMain()">${n}</button>`).join('')}</div>`;
+  if (idx.length < 2) return seg + `<p class="hint">這段時間的紀錄還不到兩筆，換「${days === 7 ? '一個月' : '全部'}」看看。</p>`;
+  const ws = idx.map(i => all[i]), avg = idx.map(i => weekAvg(all, i));
+  const vals = ws.map(w => w.kg).concat(avg, g), mx = Math.max(...vals) + 0.5, mn = Math.min(...vals) - 0.5;
+  const W = 320, H = 160, L = 34, R = 10, T = 12, B = 22;
+  const span = Math.max(1, diffDays(ws[0].date, ws[ws.length - 1].date));
+  const x = i => L + diffDays(ws[0].date, ws[i].date) * (W - L - R) / span, y = v => T + (mx - v) / (mx - mn) * (H - T - B);
+  const ticks = [mx, (mx + mn) / 2, mn].map(v => Math.round(v * 10) / 10);
+  const line = ws.map((w, i) => x(i) + ',' + y(w.kg)).join(' ');
+  const aline = avg.map((v, i) => x(i) + ',' + y(v)).join(' ');
+  const dot = ws.length <= 40;
+  const fmt = d => d.slice(5).replace('-', '/');
+  const chg = avg[avg.length - 1] - avg[0];
+  return seg + `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#f0e4cc"/><text x="${L - 4}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8a6a4a">${v}</text>`).join('')}
+    <line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="#5DBB63" stroke-dasharray="5 4" stroke-width="2"/>
+    <text x="${W - R}" y="${y(g) - 4}" text-anchor="end" font-size="11" fill="#3d8b40" font-weight="700">目標 ${g}</text>
+    <polygon points="${L},${H - B} ${line} ${x(ws.length - 1)},${H - B}" fill="#E5604F18"/>
+    <polyline points="${line}" fill="none" stroke="#E5604F99" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dot ? ws.map((w, i) => `<circle cx="${x(i)}" cy="${y(w.kg)}" r="3" fill="#fff" stroke="#E5604F" stroke-width="2"/>`).join('') : ''}
+    <polyline points="${aline}" fill="none" stroke="#3B6FB6" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="${L}" y="${H - 6}" font-size="10" fill="#8a6a4a">${fmt(ws[0].date)}</text>
+    <text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a6a4a">${fmt(ws[ws.length - 1].date)}</text></svg>
+    <div class="clegend"><span><i style="background:#E5604F"></i>每天體重</span><span><i style="background:#3B6FB6;height:4px"></i>7 天平均</span><span><i style="background:#5DBB63"></i>目標</span></div>
+    <p class="hint" style="margin:4px 2px 0">這段時間平均${Math.abs(chg) < 0.05 ? '差不多持平' : chg < 0 ? `往下走了 ${(-chg).toFixed(1)} kg，很棒！` : `多了 ${chg.toFixed(1)} kg，慢慢來沒關係`}（每天體重本來就會上下跳，看藍線就好）</p>`;
+}
+function saveWeight() {
+  const w = Math.round(+$('wIn').value * 10) / 10; if (!(w > 20 && w < 300)) return $('wIn').focus();
+  const k = today(), first = !weighedToday();
+  const ex = S.weights.find(x => x.date === k);
+  if (ex) ex.kg = w; else { S.weights.push({ date: k, kg: w }); S.weights.sort((a, b) => a.date < b.date ? -1 : 1); }
+  save(); closeModal();
+  if (!first) { renderMain(); sayAfterWeigh(w); setTimeout(checkPet, 1500); return; }
+  const l = dayLog(k); l.exp += REWARD.weigh.exp; l.coin += REWARD.weigh.coin; save();
+  if (tab !== 'home') { renderMain(); gainCoins(REWARD.weigh.coin); gainExp(REWARD.weigh.exp, () => setTimeout(checkPet, 300)); toast(weighTalk(w).replace('<br>', ' ')); return; }
+  const card = $('q_weigh'), r = card ? card.getBoundingClientRect() : null;
+  if (card) { card.outerHTML = weighCard(); $('q_weigh').classList.add('justdone'); }
+  const wb = document.querySelector('.weigh-btn'); if (wb) wb.className = 'weigh-btn done';
+  const dk = $('dock'); if (dk) dk.classList.remove('todo');
+  document.querySelectorAll('.bubble').forEach(b => b.remove());
+  updateCount(); rewardFx(r, REWARD.weigh);
+  sayAfterWeigh(w);
+  setTimeout(() => gainCoins(REWARD.weigh.coin), 800);
+  setTimeout(() => gainExp(REWARD.weigh.exp, () => setTimeout(checkPet, 2500)), 900);
+}
+
+/* ===== 寵物蛋：把目標切成四段 =====
+   第 1 段：選一顆蛋　第 2 段：蛋裂開一點　第 3 段：裂更開　第 4 段（達成目標）：孵出寵物
+   減重目標：每減掉 (起始-目標)/4 公斤前進一段
+   維持目標：體重保持在目標 ±1 公斤，每 7 天前進一段（共 28 天） */
+const PET_NAME = { cat: '小貓', dog: '小狗', bird: '小鳥' };
+const PET_SAY = { cat: ['喵～', '喵嗚！', '呼嚕呼嚕'], dog: ['汪汪！', '汪！', '搖尾巴～'], bird: ['啾啾！', '啾～', '嗶嗶！'] };
+// 花色：[代號, 名稱, 機率權重]，越少見越稀有
+const PET_VARIANTS = {
+  cat: [['orange', '橘虎斑貓', 30], ['gray', '灰虎斑貓', 20], ['tux', '賓士貓', 15], ['calico', '三花貓', 12], ['siamese', '暹羅貓', 8], ['persian', '波斯貓', 5]],
+  dog: [['corgi', '柯基', 30], ['shiba', '柴犬', 20], ['bw', '邊境牧羊犬', 12], ['cream', '奶油金毛狗', 12], ['dachshund', '臘腸狗', 10], ['chihuahua', '吉娃娃', 8], ['husky', '哈士奇', 8]],
+  bird: [['yellow', '小黃雞', 30], ['blue', '藍色小鳥', 20], ['pink', '粉紅小鳥', 15], ['green', '鸚鵡', 15], ['penguin', '企鵝寶寶', 10], ['owl', '貓頭鷹寶寶', 8]],
+};
+const RARITY = w => w >= 30 ? '普通' : w >= 15 ? '少見' : w >= 10 ? '稀有' : '超稀有';
+const varOf = (sp, v) => PET_VARIANTS[sp].find(x => x[0] === v) || PET_VARIANTS[sp][0];
+function rollVariant(sp) {
+  const list = PET_VARIANTS[sp], total = list.reduce((a, x) => a + x[2], 0);
+  let r = Math.random() * total;
+  for (const x of list) { if ((r -= x[2]) < 0) return x[0]; }
+  return list[0][0];
+}
+const petImg = (sp, n, v) => n === 'egg0' ? `art/pets/${sp}_egg0.png` : `art/pets/${sp}_${varOf(sp, v)[0]}_${n}.png`;
+// 寵物在畫面上的位置：[離畫面中間的距離(px), 離地高度(%), 大小, 前後]
+// 預設站位：[橫向位置 %, 腳離畫面底 %]；玩家可以自己拖動
+const PET_SLOTS = [[67, 16], [16, 16], [82, 23], [30, 24], [6, 21], [58, 25], [92, 19]];
+const PET_FLOOR = [15, 26];   // 腳能站的範圍（步道）
+const depthScale = b => 1 - (b - PET_FLOOR[0]) / (PET_FLOOR[1] - PET_FLOOR[0]) * 0.22;
+function newCycle(mode, goal) {
+  return { mode, start: curWeight(), goal, species: null, stage: 0, startDate: today() };
+}
+function keepDays(c) {
+  return S.weights.filter(w => w.date >= c.startDate && Math.abs(w.kg - c.goal) <= 1).length;
+}
+function petProgress() {
+  const c = S.petCycle; if (!c) return 0;
+  if (c.mode === 'keep') return Math.min(4, Math.floor(keepDays(c) / 7));
+  const off = c.gift ? 1 : 0, q = (c.start - c.goal) / (4 - off); if (q <= 0) return off;
+  return Math.max(off, Math.min(4, off + Math.floor((c.start - curWeight()) / q + 1e-6)));
+}
+// 送的蛋分 3 段（1/3、2/3、達成），一般的蛋分 4 段
+const petParts = c => c.gift ? 3 : 4;
+function nextPetText() {
+  const c = S.petCycle; if (!c) return '';
+  const what = ['就能選一顆寵物蛋', '蛋就會裂開一點', '蛋會裂得更開', '寵物就會孵出來'][Math.min(c.stage, 3)];
+  if (c.mode === 'keep') {
+    const left = Math.max(0, (c.stage + 1) * 7 - keepDays(c));
+    return `再維持體重 ${left} 天（${(c.goal - 1).toFixed(1)}～${(c.goal + 1).toFixed(1)} kg），${what}！`;
+  }
+  const off = c.gift ? 1 : 0, q = (c.start - c.goal) / (4 - off), target = +(c.start - q * (c.stage + 1 - off)).toFixed(1);
+  const left = Math.max(0, curWeight() - target).toFixed(1);
+  return `再減 ${left} kg（到 ${target} kg），${what}！`;
+}
+const posStyle = (x, b, h) => `left:${x}%;bottom:${b}%;height:${h * depthScale(b)}%;z-index:${b < 20 ? 4 : 2}`;
+function petPos(key, i) { const p = (S.petPos || {})[key]; return p ? [p.x, p.b] : PET_SLOTS[i]; }
+function petHtml() {
+  let h = '';
+  const shown = (S.petShow || []).filter(i => S.pets[i]).slice(0, 6);
+  shown.forEach((pi, i) => {
+    const p = S.pets[pi], [x, b] = petPos('p' + pi, i);
+    h += `<div class="pet walk${i % 2 ? ' alt' : ''}" data-drag="p${pi}" data-h="15" style="${posStyle(x, b, 15)}"><div class="pet-shadow"></div><img class="f1" src="${petImg(p.species, 'walk0', p.variant)}"><img class="f2" src="${petImg(p.species, 'walk1', p.variant)}"></div>`;
+  });
+  const c = S.petCycle;
+  if (c && c.species && c.stage >= 1 && c.stage <= 3) {
+    const [x, b] = petPos('egg', 6);
+    h += `<div class="egg" data-drag="egg" data-h="12" style="${posStyle(x, b, 12)}"><img src="${petImg(c.species, 'egg' + (c.stage - 1), c.variant)}"></div>`;
+  }
+  return h;
+}
+// 拖動寵物／蛋：放開時沒移動就當成點一下
+function enableDrag() {
+  const scene = $('scene'); if (!scene) return;
+  scene.querySelectorAll('[data-drag]').forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      const sr = scene.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const ox = r.left + r.width / 2 - e.clientX, oy = r.bottom - e.clientY, sx = e.clientX, sy = e.clientY;
+      const h = +el.dataset.h; let moved = false, x, b;
+      el.setPointerCapture(e.pointerId);
+      el.style.transition = 'none';
+      const move = ev => {
+        if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+        moved = true; el.classList.add('dragging');
+        x = Math.max(4, Math.min(96, (ev.clientX + ox - sr.left) / sr.width * 100));
+        b = Math.max(PET_FLOOR[0], Math.min(PET_FLOOR[1], (sr.bottom - (ev.clientY + oy)) / sr.height * 100));
+        el.style.cssText = posStyle(x, b, h);
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        el.classList.remove('dragging');
+        if (moved) { S.petPos = S.petPos || {}; S.petPos[el.dataset.drag] = { x: +x.toFixed(1), b: +b.toFixed(1) }; save(); }
+        else if (el.dataset.drag === 'egg') openPetProgress();
+        else tapPet(el, +el.dataset.drag.slice(1));
+      };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  });
+}
+function tapPet(el, pi) {
+  const p = S.pets[pi], ar = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'petsay';
+  const says = PET_SAY[p.species]; d.textContent = says[Math.floor(Math.random() * says.length)];
+  d.style.left = (r.left - ar.left) + 'px'; d.style.top = (r.top - ar.top - 30) + 'px';
+  app.appendChild(d); setTimeout(() => d.remove(), 1400);
+}
+function openPetProgress() {
+  const c = S.petCycle; if (!c) return;
+  const sp = c.species;
+  const steps = [['egg0', '拿到蛋'], ['egg1', '裂開一點'], ['egg2', '快孵化了'], ['sit', '孵出寵物']];
+  const pimg = n => petImg(sp, n, c.variant);
+  showModal(`<h2>${ic('gift', 'i big')} 寵物蛋進度</h2>
+    <p class="hint" style="margin-top:-4px">${c.mode === 'keep' ? `維持目標：體重保持在 ${c.goal} kg 上下 1 公斤，總共 28 天。` : `減重目標：${c.start} kg → ${c.goal} kg，分成 ${petParts(c)} 段。`}</p>
+    <div class="psteps">${steps.map(([img, n], i) => `<div class="${c.stage > i ? 'on' : 'lock'}">${sp && (c.stage > i || i === 0) ? `<img src="${pimg(c.stage > i ? img : 'egg0')}">` : `<img src="icons/gift.png">`}${n}</div>`).join('')}</div>
+    <p style="font-weight:800;text-align:center">${c.stage >= 4 ? '已經孵化囉！' : nextPetText()}</p>
+    <button class="btn block" onclick="closeModal()">好</button>`);
+}
+// 體重改變後檢查有沒有到下一段；有的話跳出對應畫面，回傳 true
+function checkPet() {
+  const c = S.petCycle;
+  if (!c || !S.created || document.querySelector('.modal,.lvup')) return false;
+  if (c.stage >= 4) { if (!c.asked) { askNextGoal(); return true; } return false; }
+  if (petProgress() <= c.stage) return false;
+  if (c.stage === 0) { chooseEgg(); return true; }
+  if (c.stage < 3) { c.stage++; save(); eggCrack(); return true; }
+  hatch(); return true;
+}
+function chooseEgg() {
+  const gift = S.petCycle.gift;
+  showModal(`<div style="text-align:center"><span class="ribbon">${gift ? '冒險禮物：寵物蛋！' : '寵物蛋出現了！'}</span>
+    <p style="font-weight:800">${gift ? '送你一顆寵物蛋！<br>體重越接近目標，蛋就會慢慢孵化。<br>選一顆，牠會陪你一起冒險：' : '已經完成目標的 1/4！<br>選一顆蛋，牠會陪你一起冒險：'}</p>
+    <div class="eggpick">${['cat', 'dog', 'bird'].map(sp => `<button onclick="pickEgg('${sp}')"><img src="${petImg(sp, 'egg0')}">${PET_NAME[sp]}蛋</button>`).join('')}</div>
+    <p class="hint">選了之後，蛋會跟在你旁邊一起走路。</p></div>`);
+}
+function pickEgg(sp) {
+  const c = S.petCycle; c.species = sp; c.variant = rollVariant(sp); c.stage = 1; save();
+  closeModal(); renderMain(); toast(`拿到${PET_NAME[sp]}蛋了！`);
+  setTimeout(checkPet, 600);
+}
+function eggCrack() {
+  const c = S.petCycle;
+  const msg = c.stage === 2 ? `蛋裂開一點了！好像看到${PET_NAME[c.species]}的${{ cat: '耳朵', dog: '耳朵', bird: '羽毛' }[c.species]}…` : `蛋裂得更開了！${PET_NAME[c.species]}正在偷看你，快孵化了！`;
+  showModal(`<div style="text-align:center"><span class="ribbon">目標完成 ${c.stage - (c.gift ? 1 : 0)}/${petParts(c)}</span>
+    <img class="shakeegg" src="${petImg(c.species, 'egg' + (c.stage - 1), c.variant)}">
+    <p style="font-weight:800">${msg}</p><p class="hint">${nextPetText()}</p>
+    <button class="btn block" onclick="closeModal();renderMain();setTimeout(checkPet,500)">繼續加油</button></div>`);
+}
+function hatch() {
+  const c = S.petCycle;
+  const fl = document.createElement('div'); fl.className = 'flash'; app.appendChild(fl);
+  setTimeout(() => {
+    fl.remove();
+    const div = document.createElement('div'); div.className = 'lvup'; div.id = 'hatchBox';
+    div.innerHTML = `<div class="rays"></div><div class="glow"></div><h1 style="font-size:40px">孵化了！</h1>
+      <img src="${petImg(c.species, 'sit', c.variant)}" style="height:30%;position:relative;z-index:2;filter:drop-shadow(0 0 14px #fff6b0);animation:heroin .8s cubic-bezier(.3,1.5,.5,1)">
+      <div class="sub">恭喜達成目標！<br>${RARITY(varOf(c.species, c.variant)[2]) !== '普通' ? `<span style="color:#ffe27a">【${RARITY(varOf(c.species, c.variant)[2])}】</span>` : ''}是${varOf(c.species, c.variant)[1]}！幫牠取個名字吧</div>
+      <div style="position:relative;z-index:3;display:flex;gap:8px;margin-top:10px;width:80%">
+        <input id="petName" maxlength="8" placeholder="${PET_NAME[c.species]}" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #ffe27a;font-size:17px">
+        <button class="btn green" onclick="finishHatch()">確定</button></div>`;
+    app.appendChild(div); sparkBurst(div, 40);
+  }, 350);
+}
+function finishHatch() {
+  const c = S.petCycle;
+  const name = ($('petName').value || '').trim() || PET_NAME[c.species];
+  S.pets.push({ species: c.species, variant: c.variant, name, date: today() });
+  S.petShow = (S.petShow || []);
+  if (S.petShow.length >= 6) S.petShow.shift();
+  S.petShow.push(S.pets.length - 1);
+  c.stage = 4; save();
+  const b = $('hatchBox'); if (b) b.remove();
+  renderMain(); toast(`${name} 加入冒險了！`);
+  setTimeout(askNextGoal, 900);
+}
+let nextMode = 'lose';
+function askNextGoal() {
+  const p = S.profile, cur = curWeight();
+  const lo = 18.5 * (p.height / 100) ** 2;
+  const sug = Math.max(1, Math.min(3, Math.floor((cur - lo) * 10) / 10));
+  const draw = () => showModal(`<div style="text-align:center"><span class="ribbon">目標達成！</span></div>
+    <h2 style="justify-content:center;margin-top:12px">接下來的目標是？</h2>
+    <p class="hint" style="text-align:center;margin-top:-4px">目前體重 ${cur} kg。新目標一樣會切成 4 段，完成就能再孵一隻寵物！</p>
+    <div class="goalpick">
+      <button class="${nextMode === 'lose' ? 'on' : ''}" onclick="nextMode='lose';window._ng()">${ic('target', 'i big')}<div><b>繼續減重</b><small>再減一些，往更輕盈前進</small></div></button>
+      <button class="${nextMode === 'keep' ? 'on' : ''}" onclick="nextMode='keep';window._ng()">${ic('heart', 'i big')}<div><b>維持體重</b><small>28 天保持在 ${cur} kg 上下 1 公斤</small></div></button>
+    </div>
+    ${nextMode === 'lose' ? `<div class="field"><label>想再減幾公斤？</label><input id="ngKg" type="number" inputmode="decimal" step="0.5" value="${sug}" oninput="ngHint()"></div><div id="ngHint" class="hint"></div>` : '<p class="hint">每維持 7 天，蛋就會長大一點；28 天後孵出寵物。</p>'}
+    <button class="btn green block" onclick="confirmNextGoal()">${ic('sword')} 開始新目標</button>`);
+  window._ng = () => { draw(); if (nextMode === 'lose') ngHint(); };
+  window._ng();
+}
+function ngHint() {
+  const kg = +$('ngKg').value, p = S.profile, cur = curWeight();
+  const lo = 18.5 * (p.height / 100) ** 2, g = +(cur - kg).toFixed(1);
+  $('ngHint').innerHTML = !(kg > 0) ? '<span class="warn">請輸入要減的公斤數</span>'
+    : g < lo ? `<span class="warn">新目標 ${g} kg 低於健康範圍（${lo.toFixed(1)} kg），建議改成「維持體重」。</span>`
+    : `新目標：<b>${g} kg</b>，每減 ${(kg / 4).toFixed(2)} kg 前進一段。`;
+}
+function confirmNextGoal() {
+  const cur = curWeight();
+  if (nextMode === 'lose') {
+    const kg = +$('ngKg').value; if (!(kg > 0)) return ngHint();
+    const g = +(cur - kg).toFixed(1);
+    S.profile.goal = g; S.petCycle = newCycle('lose', g);
+  } else {
+    S.profile.goal = cur; S.petCycle = newCycle('keep', cur);
+  }
+  save(); closeModal(); renderMain(); toast('新目標開始！');
+}
+function petsSection() {
+  if (!S.pets || !S.pets.length) return `<div class="qsec">我的寵物</div><p class="hint">減重目標完成 1/4 就能拿到寵物蛋，達成目標就會孵出寵物！</p>`;
+  const show = S.petShow || [];
+  return `<div class="qsec">我的寵物（最多 6 隻一起散步，點一下切換出場）</div><div class="petlist">${S.pets.map((p, i) => `<button class="${show.includes(i) ? 'on' : ''}" onclick="togglePet(${i})"><img src="${petImg(p.species, 'sit', p.variant)}">${esc(p.name)}<br><small style="color:#8a6a4a">${varOf(p.species, p.variant)[1]}${show.includes(i) ? '・出場中' : ''}</small></button>`).join('')}</div>`;
+}
+function togglePet(i) {
+  S.petShow = S.petShow || [];
+  const k = S.petShow.indexOf(i);
+  if (k >= 0) S.petShow.splice(k, 1);
+  else if (S.petShow.length >= 6) return toast('最多 6 隻一起散步，先讓一隻休息吧');
+  else S.petShow.push(i);
+  save(); renderMain();
+}
+function testRandomPet() {
+  closeModal();
+  const sps = Object.keys(PET_VARIANTS), sp = sps[Math.floor(Math.random() * sps.length)], v = rollVariant(sp);
+  const vv = varOf(sp, v);
+  S.pets.push({ species: sp, variant: v, name: vv[1], date: today() });
+  S.petShow = S.petShow || [];
+  if (S.petShow.length >= 6) S.petShow.shift();
+  S.petShow.push(S.pets.length - 1);
+  save(); renderMain();
+  toast(`測試：獲得【${RARITY(vv[2])}】${vv[1]}！`);
+}
+function testLose() {
+  closeModal();
+  S.dayOffset += 1;
+  const kg = Math.round((curWeight() - 1) * 10) / 10;
+  S.weights.push({ date: today(), kg }); save();
+  renderMain(); toast(`測試：今天體重 ${kg} kg`);
+  setTimeout(checkPet, 400);
+}
+
+/* ===== 經驗值與升級 ===== */
+function gainCoins(n) {
+  S.coins += n; save();
+  const c = $('coinNum'); if (c) { c.textContent = S.coins; const box = $('coinBox'); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
+}
+function gainExp(n, after) {
+  S.exp += n; S.totalExp += n;
+  const ups = [];
+  while (S.exp >= expNeed(S.level)) { S.exp -= expNeed(S.level); S.level++; ups.push(S.level); }
+  save();
+  if (ups.length) { const f = $('expFill'); if (f) f.style.width = '100%'; setTimeout(() => levelUp(ups[ups.length - 1], after), 500); }
+  else { updateHud(); after && after(); }
+}
+function updateHud() {
+  const need = expNeed(S.level), f = $('expFill');
+  if (f) { f.style.width = (S.exp / need * 100) + '%'; $('expTxt').textContent = `${S.exp} / ${need} EXP`; $('lvNum').textContent = S.level; }
+}
+function levelUp(lv, after) {
+  const div = document.createElement('div'); div.className = 'lvup';
+  const slim = S.phasesDone < 3 && (lv - S.phaseStartLevel) * 0.008 <= 0.04;
+  div.innerHTML = `<div class="rays"></div><div class="glow"></div><h1>LEVEL UP!</h1>
+    <div class="hero victory" id="lvHero"></div>
+    <div class="sub">Lv ${lv - 1} ➜ <span style="color:#ffe27a;font-size:28px">Lv ${lv}</span><br>${slim ? '身體變輕盈了一點！' : '完成這個階段就會大變身！'}</div>
+    <div class="tap">點一下繼續</div>`;
+  app.appendChild(div);
+  drawInto($('lvHero'), { ...charCfg(), slim: slimScale() });
+  sparkBurst(div, 30);
+  div.onclick = () => { div.remove(); renderMain(); setTimeout(heroVictory, 200); after && after(); };
+}
+function sparkBurst(parent, n, cx = '50%', cy = '48%') {
+  if (!parent) return;
+  const icons = ['sparkle', 'star', 'coin', 'gem'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('img'); s.className = 'spark'; s.src = 'icons/' + icons[i % 4] + '.png';
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
+    s.style.left = cx; s.style.top = cy;
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    s.style.animationDelay = (Math.random() * .4) + 's';
+    parent.appendChild(s); setTimeout(() => s.remove(), 1800);
+  }
+}
+function floatText(t, x, y, color) {
+  const d = document.createElement('div'); d.className = 'floattxt'; d.textContent = t;
+  d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = color;
+  app.appendChild(d); setTimeout(() => d.remove(), 1300);
+}
+function flyCoins(x, y, n) {
+  const tgt = $('coinBox'); if (!tgt) return;
+  const ar = app.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('img'); c.className = 'fly'; c.src = 'icons/coin.png';
+    c.style.left = (x + (Math.random() * 40 - 20)) + 'px'; c.style.top = (y + (Math.random() * 20 - 10)) + 'px';
+    app.appendChild(c);
+    setTimeout(() => { c.style.left = (tr.left - ar.left + 8) + 'px'; c.style.top = (tr.top - ar.top) + 'px'; c.style.opacity = '.3'; c.style.transform = 'scale(.6)'; }, 60 + i * 70);
+    setTimeout(() => c.remove(), 1000 + i * 70);
+  }
+}
+
+/* ===== 週結算 / 階段結算 ===== */
+function weekStats(w) {
+  let done = 0, exp = 0, coin = 0, perfect = 0, weighDays = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(S.phase.start, w * 7 + i), l = S.log[d];
+    if (S.weights.some(x => x.date === d)) weighDays++;
+    if (!l) continue;
+    done += Object.keys(l.done).length; exp += l.exp; coin += l.coin;
+    if (dayAllDone(d)) perfect++;
+  }
+  const expected = dailyTasks().length * 7 + weeklyTasks().reduce((a, t) => a + t.times, 0);
+  return { done, exp, coin, perfect, weighDays, rate: expected ? Math.min(1, done / expected) : 0 };
+}
+function checkEvents() {
+  if (!S.created || document.querySelector('.modal,.lvup')) return;
+  const day = phaseDay();
+  const weeksPassed = Math.min(Math.floor((day - 1) / 7), Math.floor(S.phase.len / 7));
+  for (let w = 0; w < weeksPassed; w++) {
+    const key = S.phase.num + '-' + w;
+    if (!S.weeksShown.includes(key)) { S.weeksShown.push(key); save(); return showWeekly(w); }
+  }
+  if (day > S.phase.len) return showPhaseEnd();
+}
+function showWeekly(w) {
+  const s = weekStats(w);
+  const stars = s.rate >= .9 ? 3 : s.rate >= .6 ? 2 : s.rate >= .3 ? 1 : 0;
+  const msg = ['這週比較忙吧？下週再一起努力！', '有開始就是好的開始！', '做得很好，繼續保持！', '太厲害了！完美的一週！'][stars];
+  showModal(`<div style="text-align:center">
+    <span class="ribbon">第 ${w + 1} 週 結算</span>
+    <div class="stars" style="margin-top:10px">${[0, 1, 2].map(i => `<img src="icons/star.png" style="animation-delay:${.3 + i * .25}s;${i < stars ? '' : 'filter:grayscale(1);opacity:.3'}">`).join('')}</div>
+    <div class="sumgrid">
+      <div><small>完成任務</small><b>${s.done}</b></div><div><small>完成率</small><b>${Math.round(s.rate * 100)}%</b></div>
+      <div><small>獲得經驗</small><b>${s.exp}</b></div><div><small>獲得金幣</small><b>${s.coin}</b></div>
+      <div><small>全勤天數</small><b>${s.perfect} / 7</b></div><div><small>量體重天數</small><b>${s.weighDays} / 7</b></div>
+    </div>
+    <p style="font-weight:800">${msg}</p>
+    <button class="btn block" onclick="closeModal();setTimeout(checkEvents,300)">繼續冒險</button></div>`);
+}
+function showPhaseEnd() {
+  let done = 0;
+  for (let i = 0; i < S.phase.len; i++) { const l = S.log[addDays(S.phase.start, i)]; if (l) done += Object.keys(l.done).length; }
+  const expected = dailyTasks().length * S.phase.len + weeklyTasks().reduce((a, t) => a + t.times, 0) * Math.ceil(S.phase.len / 7);
+  const rate = expected ? Math.min(1, done / expected) : 0, pass = rate >= 0.5;
+  showModal(`<div style="text-align:center">
+    <span class="ribbon">第 ${S.phase.num} 階段 ${pass ? '完成！' : '結束'}</span>
+    <img class="bigicon" src="icons/${pass ? 'trophy' : 'hourglass'}.png">
+    <div class="sumgrid"><div><small>完成任務</small><b>${done}</b></div><div><small>完成率</small><b>${Math.round(rate * 100)}%</b></div></div>
+    <p style="font-weight:800">${pass ? '恭喜通過這個階段！角色要大變身了！' : '完成率要達到 50% 才能通過。<br>沒關係，再挑戰一次這個階段吧！'}</p>
+    <button class="btn block ${pass ? '' : 'green'}" onclick="phaseNext(${pass})">${pass ? ic('sparkle') + ' 變身！' : '再挑戰一次'}</button></div>`);
+}
+function phaseNext(pass) {
+  closeModal();
+  if (!pass) return askNextDuration();
+  const firstClear = S.phasesDone === 0;
+  S.phasesDone++; S.phaseStartLevel = S.level;
+  if (firstClear) S.coins += 500;   // 第一階段（14 天）通過的獎勵：商店開幕金
+  save();
+  const fl = document.createElement('div'); fl.className = 'flash'; app.appendChild(fl);
+  setTimeout(() => {
+    fl.remove();
+    const div = document.createElement('div'); div.className = 'lvup';
+    div.innerHTML = `<div class="rays"></div><div class="glow"></div><h1 style="font-size:44px">大變身！</h1>
+      <div class="hero victory" id="tfHero"></div>
+      <div class="sub">身材明顯變輕盈了！${firstClear ? '<br>服裝商店開放了！<br><span style="color:#ffe27a">獎勵 500 金幣，去挑新衣服吧！</span>' : ''}</div><div class="tap">點一下繼續</div>`;
+    app.appendChild(div); drawInto($('tfHero'), charCfg()); sparkBurst(div, 40);
+    div.onclick = () => { div.remove(); askNextDuration(); };
+  }, 350);
+}
+function askNextDuration() {
+  pickDur = 14;
+  const draw = () => showModal(`<h2>${ic('hourglass', 'i big')} 下一段冒險要多久？</h2>
+    <div class="dur">${[14, 21, 30].map(d => `<button class="${pickDur === d ? 'on' : ''}" onclick="pickDur=${d};window._dd()">${d} 天 <small>${d === 14 ? '兩週' : d === 21 ? '三週・養成習慣' : '一個月'}</small></button>`).join('')}</div>
+    <p class="hint">也可以先到「編輯」調整任務再出發。</p>
+    <button class="btn green block" onclick="startNextPhase()">${ic('sword')} 出發！</button>`);
+  window._dd = draw; draw();
+}
+function startNextPhase() { S.phase = { num: S.phase.num + 1, len: pickDur, start: today() }; save(); closeModal(); tab = 'home'; renderMain(); }
+
+/* ===== 商店 / 衣櫃 / 紀錄 ===== */
+function itemCrop(slot) {
+  const st = MAN.stages[bodyStage()];
+  if (slot === 'top') return [0, Math.round(st.h * 0.22), st.w, Math.round(st.h * 0.5)];
+  if (slot === 'bottom') return [0, st.cut - 40, st.w, st.h - st.cut + 40];
+  if (slot === 'shoes') return [0, Math.round(st.h * 0.76), st.w, Math.round(st.h * 0.24)];
+  return [0, 0, st.w, Math.round(st.h * 0.5)];
+}
+function fillItemPreviews() {
+  document.querySelectorAll('[data-pv]').forEach(el => { const it = ITEM[el.dataset.pv]; drawInto(el, charCfg({ [it.slot]: it.key }), itemCrop(it.slot)); });
+}
+function slotTabs(withPet) {
+  const tabs = Object.entries(SLOT_NAME).concat(withPet ? [['pet', '寵物']] : []);
+  return `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${shopSlot === k ? 'on' : ''}" onclick="shopSlot='${k}';renderMain()">${n}</button>`).join('')}</div>`;
+}
+function shopBody() {
+  if (!S.phasesDone) return `<div class="pbody locked">
+    <img class="bigicon" src="icons/lock.png"><h2 style="justify-content:center">商店還沒開放</h2>
+    <p class="hint">完成「第一階段」14 天冒險後，角色會變瘦，<br>就可以用金幣買新衣服囉！</p>
+    <p style="font-weight:900">目前金幣：${ic('coin')} ${S.coins}</p><p class="hint">現在先努力存金幣吧！</p></div>`;
+  if (shopSlot === 'pet') shopSlot = 'top';
+  const list = ITEMS.filter(i => i.slot === shopSlot && i.price > 0);
+  return `<div class="phead"><b>${ic('bag')} 服裝商店</b><span class="pill">${ic('coin')} ${S.coins}</span></div>
+  <div class="pbody">${slotTabs()}<div class="shopgrid">${list.map(it => {
+    const own = S.owned.includes(it.id);
+    return `<button class="item ${S.outfit[it.slot] === it.id ? 'on' : ''}" onclick="${own ? `equip('${it.id}')` : `buy('${it.id}')`}">${own ? '<span class="tag">已擁有</span>' : ''}
+      <div class="pv" data-pv="${it.id}"></div><b>${it.name}</b><span class="price">${own ? '點我穿上' : ic('coin') + ' ' + it.price}</span></button>`;
+  }).join('')}</div></div>`;
+}
+function buy(id) {
+  const it = ITEM[id];
+  if (S.coins < it.price) return toast(`金幣不夠，還差 ${it.price - S.coins}`);
+  showModal(`<div style="text-align:center"><h2 style="justify-content:center">要買「${it.name}」嗎？</h2>
+    <div class="mini-hero" id="buyHero"></div>
+    <p style="font-weight:900">${ic('coin')} ${it.price}（剩下 ${S.coins - it.price}）</p>
+    <div class="row"><button class="btn gray" onclick="closeModal()">再想想</button><button class="btn green" onclick="doBuy('${id}')">購買並穿上</button></div></div>`);
+  drawInto($('buyHero'), charCfg({ [it.slot]: it.key }));
+}
+function doBuy(id) { const it = ITEM[id]; S.coins -= it.price; S.owned.push(id); S.outfit[it.slot] = id; save(); closeModal(); renderMain(); toast(`買到「${it.name}」了！`); }
+function equip(id) { const it = ITEM[id]; S.outfit[it.slot] = id; save(); renderMain(); }
+function closetBody() {
+  const list = ITEMS.filter(i => i.slot === shopSlot && S.owned.includes(i.id));
+  return `<div class="phead"><b>${ic('closet')} 衣櫃</b><button class="btn small" onclick="S.setupStep=1;creatorTab='髮型';rCreate()">${ic('avatar')} 改造型</button></div>
+  <div class="pbody"><div class="mini-hero" id="closetHero"></div>${slotTabs(true)}
+  ${shopSlot === 'pet' ? petsSection() : `${colorRow()}<div class="shopgrid">${list.map(it => `<button class="item ${S.outfit[it.slot] === it.id ? 'on' : ''}" onclick="equip('${it.id}')"><div class="pv" data-pv="${it.id}"></div><b>${it.name}</b></button>`).join('')}</div>
+  ${!S.phasesDone ? '<p class="hint" style="text-align:center">完成第一階段後可以到商店買更多衣服</p>' : ''}`}</div>`;
+}
+// 衣櫃：目前穿的這件可以換顏色（基本款白T、深藍短褲、白球鞋除外）
+function colorRow() {
+  if (!['top', 'bottom', 'shoes'].includes(shopSlot)) return '';
+  const it = ITEM[S.outfit[shopSlot]];
+  if (!it.key) return `<p class="hint" style="margin:6px 0">穿上買來的${SLOT_NAME[shopSlot]}，就可以換顏色喔</p>`;
+  const cur = (S.colors || {})[shopSlot + ':' + it.key] || '';
+  return `<div class="qsec">「${it.name}」換顏色</div><div class="crow">${CLOTH_COLORS.map(([n, v]) =>
+    `<button class="${cur === v ? 'on' : ''}" onclick="setClothColor('${shopSlot}','${v}')" title="${n}"><i style="background:${v || 'conic-gradient(#f66,#fd5,#6d7,#6bf,#a7f,#f66)'}"></i><small>${n}</small></button>`).join('')}</div>`;
+}
+/* ===== 成果照片卡：產生一張 1080×1350 的圖，可以存到手機或分享 ===== */
+const CARD_THEMES = {
+  warm: { name: '暖陽', bg: ['#fff3d6', '#ffd3b8'], dot: '#ffffff55', ink: '#5a3a1e', sub: '#9a6a3e', accent: '#E5604F', box: '#fffaf0' },
+  mint: { name: '薄荷', bg: ['#e4fbf1', '#b9e8d6'], dot: '#ffffff66', ink: '#244a3c', sub: '#4f8a72', accent: '#2f9e6e', box: '#f6fffb' },
+  night: { name: '星空', bg: ['#3a3170', '#1d1a3d'], dot: '#ffffff22', ink: '#fff6e0', sub: '#cbbfff', accent: '#ffc94d', box: '#ffffff14' },
+};
+let cardTheme = 'warm';
+const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+function rrect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+// 角色圖的實際範圍（去掉四周透明）
+function opaqueBox(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return [x0, y0, x1 - x0 + 2, y1 - y0 + 2];
+}
+async function drawCardChar(x, cfg, cx, bottom, hgt, alpha = 1, slim = 1) {
+  const im = await composeChar(cfg), [bx, by, bw, bh] = opaqueBox(im);
+  const s = hgt / bh, w = bw * s * slim;
+  x.save(); x.globalAlpha = alpha;
+  x.drawImage(im, bx, by, bw, bh, cx - w / 2, bottom - hgt, w, hgt);
+  x.restore();
+  return w;
+}
+async function makeCard() {
+  const T = CARD_THEMES[cardTheme], W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  // 背景
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = T.dot;
+  for (let i = 0; i < 26; i++) { const r = 8 + (i * 37 % 30); x.beginPath(); x.arc((i * 263) % W, (i * 157) % 760 + 40, r, 0, 7); x.fill(); }
+  // 標題
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = T.sub; x.font = `800 34px ${FONT}`; x.textAlign = 'left';
+  x.fillText('輕盈冒險', 64, 92);
+  x.textAlign = 'right'; x.fillText(today().replace(/-/g, '/'), W - 64, 92);
+  x.textAlign = 'center'; x.fillStyle = T.ink; x.font = `900 64px ${FONT}`;
+  x.fillText(`${S.profile.name || '我'} 的冒險成果`, W / 2, 178);
+  // 角色（體型有變的話，左邊放淡淡的「出發時」）
+  const stg = bodyStage(), floor = 850;
+  const glow = x.createRadialGradient(W / 2, floor - 40, 40, W / 2, floor - 40, 420);
+  glow.addColorStop(0, cardTheme === 'night' ? '#ffffff40' : '#ffffffcc'); glow.addColorStop(1, '#ffffff00');
+  x.fillStyle = glow; x.fillRect(0, 300, W, 640);
+  x.fillStyle = '#00000018'; x.beginPath(); x.ellipse(stg ? 690 : W / 2, floor + 4, 170, 26, 0, 0, 7); x.fill(); if (stg) { x.beginPath(); x.ellipse(300, floor + 4, 140, 20, 0, 0, 7); x.fill(); }
+  if (stg > 0) {
+    await drawCardChar(x, charCfg({ stage: 0 }), 300, floor, 560, 0.38);
+    x.fillStyle = T.sub; x.font = `800 32px ${FONT}`; x.fillText('出發時', 300, floor + 50);
+    x.strokeStyle = T.accent; x.lineWidth = 10; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(440, 560); x.lineTo(500, 560); x.moveTo(482, 538); x.lineTo(504, 560); x.lineTo(482, 582); x.stroke();
+    await drawCardChar(x, charCfg(), 690, floor, 640, 1, slimScale());
+    x.fillStyle = T.accent; x.font = `900 34px ${FONT}`; x.fillText('現在', 690, floor + 50);
+  } else await drawCardChar(x, charCfg(), W / 2, floor, 660, 1, slimScale());
+  // 寵物（最多 2 隻，坐在旁邊）
+  const shown = (S.petShow || []).filter(i => S.pets[i]).slice(0, 2);
+  for (let k = 0; k < shown.length; k++) {
+    try { const p = S.pets[shown[k]], im = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = petImg(p.species, 'sit', p.variant); }); const h2 = 170, w2 = im.width * h2 / im.height; x.drawImage(im, (k ? 140 : W - 140) - w2 / 2, floor - h2 + 10, w2, h2); } catch (e) { }
+  }
+  // 大數字
+  const ws = S.weights, start = ws.length ? ws[0].kg : +S.profile.weight, cur = +curWeight(), goal = +S.profile.goal;
+  const lost = +(start - cur).toFixed(1), days = ws.length ? diffDays(ws[0].date, today()) + 1 : 1;
+  x.fillStyle = T.ink; x.font = `800 38px ${FONT}`;
+  x.fillText(`Lv ${S.level}・冒險第 ${days} 天`, W / 2, 978);
+  x.fillStyle = T.accent; x.font = `900 108px ${FONT}`;
+  x.fillText(lost > 0 ? `已減 ${lost} kg` : `持續 ${days} 天`, W / 2, 1080);
+  // 目標進度條
+  const pct = Math.max(0, Math.min(1, (start - cur) / Math.max(0.1, start - goal)));
+  const bx = 150, bw = W - 300, by = 1112;
+  rrect(x, bx, by, bw, 30, 15); x.fillStyle = '#00000018'; x.fill();
+  if (pct > 0) { rrect(x, bx, by, Math.max(30, bw * pct), 30, 15); x.fillStyle = T.accent; x.fill(); }
+  x.fillStyle = T.sub; x.font = `800 28px ${FONT}`;
+  x.fillText(cur <= goal ? '已經達成目標！' : `目標 ${goal} kg・完成 ${Math.round(pct * 100)}%`, W / 2, 1182);
+  // 三格小數據
+  const stats = [['體重', `${start} → ${cur}`], ['最長連續', `${S.bestStreak || streak()} 天`], ['完成任務', `${S.totalDone} 次`]];
+  const sw = 290, gap = 22, sx0 = (W - sw * 3 - gap * 2) / 2;
+  stats.forEach(([a, b], i) => {
+    const X = sx0 + i * (sw + gap);
+    rrect(x, X, 1210, sw, 100, 22); x.fillStyle = T.box; x.fill();
+    x.fillStyle = T.sub; x.font = `800 24px ${FONT}`; x.fillText(a, X + sw / 2, 1246);
+    x.fillStyle = T.ink; x.font = `900 ${b.length > 9 ? 32 : 38}px ${FONT}`; x.fillText(b, X + sw / 2, 1292);
+  });
+  return c;
+}
+async function openCard() {
+  showModal(`<h2>${ic('sparkle', 'i big')} 成果照片卡</h2>
+    <div class="seg" style="margin-bottom:10px">${Object.entries(CARD_THEMES).map(([k, t]) => `<button class="${cardTheme === k ? 'on' : ''}" onclick="cardTheme='${k}';openCard()">${t.name}</button>`).join('')}</div>
+    <div id="cardBox" style="aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#0001;display:flex;align-items:center;justify-content:center"><p class="hint">畫圖中…</p></div>
+    <p class="hint" style="text-align:center;margin:8px 0">手機可以「長按圖片」→ 存到相簿</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn small" id="cardSave" style="flex:1;display:none" onclick="saveCard()">${ic('check')} 儲存圖片</button><button class="btn small" id="cardShare" style="flex:1;display:none" onclick="shareCard()">${ic('heart')} 分享</button></div>
+    <button class="btn block gray" onclick="closeModal()">關閉</button>`);
+  const c = await makeCard(), url = c.toDataURL('image/png');
+  const box = $('cardBox'); if (!box) return;
+  box.innerHTML = `<img src="${url}" style="width:100%;display:block">`;
+  c.toBlob(async b => {
+    window._cardFile = new File([b], '輕盈冒險成果.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [window._cardFile] }) && $('cardShare')) $('cardShare').style.display = '';
+    // 「儲存圖片」用平台提供的存檔功能；不能用的地方就只靠長按圖片
+    try { const dl = window.claude && await window.claude.use('downloads'); if (dl && $('cardSave')) { window._dl = dl; $('cardSave').style.display = ''; } } catch (e) { }
+    // 放在一般網站（例如 GitHub）時：直接用瀏覽器下載
+    if (!window.claude && $('cardSave')) { window._dl = null; $('cardSave').style.display = ''; }
+  });
+}
+function shareCard() { navigator.share({ files: [window._cardFile], title: '輕盈冒險' }).catch(() => { }); }
+async function saveCard() {
+  if (!window._dl) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(window._cardFile); a.download = '輕盈冒險成果.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return;
+  }
+  try { await window._dl.save({ filename: '輕盈冒險成果.png', data: window._cardFile }); toast('圖片已儲存'); }
+  catch (e) { if (e && e.code === 'declined') return; toast(e && e.code === 'rate_limited' ? '稍等一下再按一次' : '沒有存成功，可以改用長按圖片儲存'); }
+}
+
+function recordBody() {
+  return `<div class="phead"><b>${ic('book')} 冒險紀錄</b><button class="btn small" onclick="openWeight()">${ic('scale')} 記錄體重</button></div>
+  <div class="pbody">
+    ${weightSummary()}
+    <button class="btn small block" style="margin-top:8px" onclick="openCard()">${ic('sparkle')} 產生成果照片卡</button>
+    ${weightChart()}
+    <div class="stat">
+      <div><small>總共完成任務</small><b>${S.totalDone}</b></div><div><small>累積經驗值</small><b>${S.totalExp}</b></div>
+      <div><small>最長連續天數</small><b>${S.bestStreak} 天</b></div><div><small>通過階段</small><b>${S.phasesDone}</b></div>
+    </div>
+    <div class="qsec">體重紀錄</div>${weightList()}
+  </div>`;
+}
+
+/* 任務管理 */
+function openTaskManager() {
+  showModal(`<h2>${ic('scroll', 'i big')} 編輯任務</h2>
+    <div class="preset">${presetChips()}</div>
+    <div class="tlist">${S.tasks.map(taskRow).join('') || '<p class="hint">還沒有任務</p>'}</div>
+    <button class="btn block" style="margin-top:12px" onclick="closeModal();renderMain()">${ic('check')} 完成</button>`);
+}
+
+/* 設定與測試工具 */
+function openSettings() {
+  showModal(`<h2>${ic('gear', 'i big')} 設定</h2>
+    <button class="btn block gray" onclick="editProfile()">${ic('avatar')} 修改基本資料</button>
+    <div class="qsec" style="margin-top:16px">背景時間</div>
+    <div class="seg">${[['auto', '跟手機'], ['day', '白天'], ['dusk', '黃昏'], ['night', '夜晚']].map(([k, n]) => `<button class="${(S.timeMode || 'auto') === k ? 'on' : ''}" onclick="S.timeMode='${k}';save();closeModal();renderMain()">${n}</button>`).join('')}</div>
+    <div class="qsec" style="margin-top:16px">進度備份</div>
+    <p class="hint" style="margin-top:0">進度只存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，先把備份碼存起來。</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn small" onclick="openBackup()">${ic('chest')} 產生備份碼</button><button class="btn small" onclick="openRestore()">${ic('scroll')} 用備份碼還原</button></div>
+    <div class="qsec" style="margin-top:16px">測試工具（試玩用）</div>
+    <p class="hint" style="margin-top:0">現在是第 ${phaseDay()} 天。用下面的按鈕快速跳日期，看週結算和階段結算。</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn small" onclick="skipDays(1)">下一天</button><button class="btn small" onclick="skipDays(7)">跳 7 天</button></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn small" onclick="autoFill()">補完過去任務</button><button class="btn small" onclick="closeModal();gainExp(100)">＋100 EXP</button></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn small" onclick="closeModal();gainCoins(500);toast('＋500 金幣')">＋500 金幣</button><button class="btn small" onclick="testClear()">直接通過階段</button></div>
+    <button class="btn small block" style="margin-bottom:10px" onclick="testLose()">隔天體重 −1 kg（看寵物蛋）</button>
+    <button class="btn small block" style="margin-bottom:10px" onclick="testRandomPet()">直接獲得一隻隨機寵物</button>
+    <button class="btn block red" style="margin-bottom:10px" onclick="deleteAccount()">刪除帳號（從頭開始）</button>
+    <button class="btn block" onclick="closeModal()">關閉</button>`);
+}
+/* 進度備份：整份進度壓縮成一串文字（備份碼），貼回來就能還原 */
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function zipText(t, mode) {
+  const st = new Blob([t]).stream().pipeThrough(mode === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function makeBackup() {
+  const json = JSON.stringify(S);
+  if (window.CompressionStream) return 'LQ1-' + b64(await zipText(json, 'c'));
+  return 'LQ0-' + b64(new TextEncoder().encode(json));
+}
+async function readBackup(code) {
+  code = code.replace(/\s+/g, '');
+  const m = code.match(/^LQ([01])-(.+)$/); if (!m) throw 0;
+  const bytes = unb64(m[2]);
+  const json = m[1] === '1' ? new TextDecoder().decode(await zipText(bytes, 'd')) : new TextDecoder().decode(bytes);
+  const s = JSON.parse(json); if (!s || !s.profile || !s.outfit) throw 0;
+  return s;
+}
+async function openBackup() {
+  const code = await makeBackup();
+  showModal(`<h2>${ic('chest', 'i big')} 備份碼</h2>
+    <p class="hint" style="margin-top:0">把下面整串文字複製起來，存在備忘錄或傳給自己（LINE、Email 都可以）。<br>建立時間：${today().replace(/-/g, '/')}</p>
+    <textarea id="bkCode" readonly style="width:100%;height:130px;font-size:11px;word-break:break-all;border-radius:10px;border:2px solid #e7d6b5;padding:8px;box-sizing:border-box">${code}</textarea>
+    <button class="btn block" style="margin:10px 0 8px" onclick="copyBackup()">${ic('check')} 複製備份碼</button>
+    <button class="btn block gray" onclick="openSettings()">返回</button>`);
+}
+function copyBackup() {
+  const t = $('bkCode'); t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+  const ok = () => toast('已複製！記得貼到別的地方存起來');
+  if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, () => { document.execCommand('copy') ? ok() : toast('請長按文字框，選「全選」再「複製」'); });
+  else document.execCommand('copy') ? ok() : toast('請長按文字框，選「全選」再「複製」');
+}
+function openRestore() {
+  showModal(`<h2>${ic('scroll', 'i big')} 用備份碼還原</h2>
+    <p class="hint" style="margin-top:0">把之前存的備份碼整串貼在下面。<br><b style="color:#c0392b">注意：這支手機目前的進度會被備份蓋掉。</b></p>
+    <textarea id="rsCode" placeholder="LQ1-……" style="width:100%;height:130px;font-size:11px;word-break:break-all;border-radius:10px;border:2px solid #e7d6b5;padding:8px;box-sizing:border-box"></textarea>
+    <button class="btn block" style="margin:10px 0 8px" onclick="doRestore()">${ic('check')} 還原</button>
+    <button class="btn block gray" onclick="${S.created ? 'openSettings()' : 'closeModal()'}">返回</button>`);
+}
+async function doRestore() {
+  let s;
+  try { s = await readBackup($('rsCode').value); } catch (e) { return toast('備份碼不正確，請確認有整串貼上'); }
+  S = s; save(); closeModal(); tab = 'home'; go();
+  toast(`歡迎回來，${s.profile.name || '冒險者'}！進度已還原`);
+}
+function skipDays(n) { S.dayOffset += n; save(); closeModal(); renderMain(); setTimeout(checkEvents, 300); toast(`跳到第 ${phaseDay()} 天`); }
+function autoFill(silent) {
+  const day = phaseDay();
+  let lastW = S.weights[0].kg;
+  for (let i = 0; i < Math.min(day - 1, S.phase.len); i++) {
+    const k = addDays(S.phase.start, i), l = dayLog(k);
+    S.tasks.forEach(t => {
+      if (l.done[t.id]) return;
+      if (t.freq === 'weekly' && weeklyCount(t, k) >= t.times) return;
+      l.done[t.id] = true; l.exp += REWARD[t.freq].exp; l.coin += REWARD[t.freq].coin;
+    });
+    const has = S.weights.find(w => w.date === k);
+    if (has) lastW = has.kg; else { lastW = Math.round((lastW - 0.05 - Math.random() * 0.2) * 10) / 10; S.weights.push({ date: k, kg: lastW }); }
+  }
+  S.weights.sort((a, b) => a.date < b.date ? -1 : 1);
+  save(); closeModal(); renderMain(); if (!silent) toast('已補完過去的任務和體重（測試用）');
+}
+function testClear() { closeModal(); S.dayOffset += Math.max(0, S.phase.len - phaseDay() + 1); autoFill(true); setTimeout(checkEvents, 400); }
+function deleteAccount() {
+  showModal(`<div style="text-align:center"><h2 style="justify-content:center">確定要刪除帳號嗎？</h2>
+    <p>名字、角色、任務、體重紀錄、金幣和衣服<b>全部都會刪掉</b>，而且<b>不能復原</b>。<br>遊戲會從最一開始重新進行。</p>
+    <div class="row"><button class="btn gray" onclick="closeModal()">取消</button><button class="btn red" onclick="doDelete()">確定刪除</button></div></div>`);
+}
+function doDelete() { try { localStorage.removeItem(KEY); } catch (e) { } S = newState(); closeModal(); tab = 'home'; go(); }
+function editProfile() {
+  const p = S.profile;
+  showModal(`<h2>${ic('avatar', 'i big')} 基本資料</h2>
+    <div class="field"><label>名字</label><input id="pName" maxlength="10" value="${esc(p.name)}"></div>
+    <div class="row"><div class="field"><label>年齡</label><input id="pAge" type="number" value="${p.age}"></div>
+    <div class="field"><label>身高</label><input id="pH" type="number" value="${p.height}"></div></div>
+    <div class="field"><label>目標體重</label><input id="pG" type="number" value="${p.goal}"></div>
+    <div class="row"><button class="btn gray" onclick="closeModal()">取消</button><button class="btn green" onclick="saveEditProfile()">儲存</button></div>`);
+}
+function saveEditProfile() {
+  const p = S.profile;
+  p.name = $('pName').value.trim() || p.name; p.age = +$('pAge').value || p.age; p.height = +$('pH').value || p.height; p.goal = +$('pG').value || p.goal;
+  save(); closeModal(); renderMain();
+}
+
+/* 視窗工具 */
+function showModal(html) {
+  closeModal();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<div class="panel">${html}</div>`;
+  app.appendChild(m);
+}
+function closeModal() { const m = $('modal'); if (m) m.remove(); }
+function toast(t) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; app.appendChild(d);
+  setTimeout(() => d.remove(), 2400);
+}
+
+/* 換日、換時段時自動更新 */
+let lastDay = null, lastTod = null;
+setInterval(() => {
+  if (!S.created || document.querySelector('.modal,.lvup')) return;
+  if (today() !== lastDay || timeOfDay() !== lastTod) { lastDay = today(); lastTod = timeOfDay(); renderMain(); checkEvents(); }
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MAN && S.created && !document.querySelector('.modal,.lvup')) { lastDay = today(); lastTod = timeOfDay(); renderMain(); checkEvents(); } });
+
+/* 啟動 */
+fetch('art/manifest.json').then(r => r.json()).then(async m => {
+  MAN = m;
+  if (!HAIR_STYLES.includes(S.look.hair)) S.look = { ...DEFAULT_LOOK };
+  // 舊存檔補上寵物資料
+  if (!S.pets) S.pets = [];
+  S.pets.forEach(p => { if (!p.variant) p.variant = PET_VARIANTS[p.species][0][0]; });
+  if (S.petCycle && S.petCycle.species && !S.petCycle.variant) S.petCycle.variant = PET_VARIANTS[S.petCycle.species][0][0];
+  if (!S.petShow) S.petShow = S.pets.map((_, i) => i).slice(-6);
+  if (S.created && !S.petCycle && S.weights.length) {
+    S.petCycle = { mode: 'lose', start: S.weights[0].kg, goal: S.profile.goal, species: null, stage: 0, startDate: S.weights[0].date };
+    save();
+  }
+  await loadImg(MAN.stages[bodyStage()].fig[S.look.hair]);
+  lastDay = today(); lastTod = timeOfDay();
+  go();
+}).catch(e => { app.innerHTML = '<div class="loading">載入失敗，請重新整理</div>'; console.error(e); });
+</script>
+</body>
+</html>
